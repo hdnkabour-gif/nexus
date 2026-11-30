@@ -73,11 +73,26 @@ python3 -c 'import json,sys;print(json.dumps({"email":"manager@example.test","pa
 SC=$(curl -sk --noproxy '*' -o /dev/null -D - -X POST "https://127.0.0.1:$TLS/api/auth/login" -H 'content-type: application/json' -H 'X-Requested-With: fleetora' --data @"$W/login.json" | tr -d '\r' | grep -i '^set-cookie:' || true)
 check "login over HTTPS sets a __Host- session cookie with Secure and HttpOnly" "$(echo "$SC" | grep -i '__Host-' | grep -i 'secure' | grep -ci 'httponly' || true)" "1"
 BEFORE=$(psql "$APP_URL" -tAc "select (select count(*) from payments)||'/'||(select count(*) from contracts)||'/'||(select count(*) from expenses)")
-# 5. the service was down at the slot: restart WITH the schedule; the start-up check must catch up
-start_web -e BACKUP_DAILY_AT="$AT"; R="$(wait_web)"; check "restart with a slot already passed: serves" "$R" "up"
+# 5. the service was down at the slot AND R2 is unreachable: restart WITH the schedule. The catch-up runs,
+#    the local copy is valid but the off-site copy fails (exit 3): that must count as a FAILURE, not success.
+if [ -z "${R2_ENV:-}" ]; then
+  kill $MPID; wait $MPID 2>/dev/null || true; MPID=""
+  start_web -e BACKUP_DAILY_AT="$AT" -e BACKUP_RETRY_MINUTES=1; R="$(wait_web)"; check "restart with a slot passed, R2 down: serves" "$R" "up"
+  for i in $(seq 60); do [ "$(psql "$APP_URL" -tAc "select count(*) from backup_runs")" -ge 1 ] && break; sleep 2; done; sleep 3
+  check "R2 down: run recorded ok=true (local) but offsite_ok=false" "$(psql "$APP_URL" -tAc "select ok||','||coalesce(offsite_ok::text,'null') from backup_runs order by id desc limit 1")" "true,false"
+  check "R2 down: logged as an off-site FAILURE (will retry), not as finished" "$(docker logs "$WEB" 2>&1 | { grep -c 'OFF-SITE copy FAILED' || true; })" "1"
+  # R2 comes back; after the retry delay a restart (or the next 5-minute check) must retry and succeed
+  "$MOTO" -H 127.0.0.1 -p $S3 > "$W/moto2.out" 2>&1 & MPID=$!; sleep 3
+  "$(dirname "$MOTO")/python" -c "import boto3;boto3.client('s3',endpoint_url='http://127.0.0.1:$S3',aws_access_key_id='testkey',aws_secret_access_key='testsecret',region_name='us-east-1').create_bucket(Bucket='fleetora-drill')"
+  sleep 65; docker restart "$WEB" >/dev/null; sleep 2; R="$(wait_web)"; check "restart after the retry delay: serves" "$R" "up"
+  for i in $(seq 60); do [ "$(psql "$APP_URL" -tAc "select count(*) from backup_runs where offsite_ok")" -ge 1 ] && break; sleep 2; done; sleep 3
+  check "R2 back: retried and succeeded (1 failed + 1 full success, attempt counted across the restart)" "$(psql "$APP_URL" -tAc "select count(*) filter (where not coalesce(offsite_ok,false))||'+'||count(*) filter (where ok and encrypted and offsite_ok) from backup_runs")" "1+1"
+else
+  start_web -e BACKUP_DAILY_AT="$AT"; R="$(wait_web)"; check "restart with a slot already passed: serves" "$R" "up"
+fi
 for i in $(seq 200); do psql "$APP_URL" -tAc "select count(*) from backup_runs" 2>/dev/null | grep -q '^[1-9]' && break; sleep 2; done
-check "missed slot caught up at start-up inside the web service" "$(docker logs "$WEB" 2>&1 | { grep -c 'Daily backup finished' || true; })" "1"
-check "backup_runs: ok, encrypted, off-site ok" "$(psql "$APP_URL" -tAc "select ok||','||encrypted||','||coalesce(offsite_ok::text,'null') from backup_runs order by id desc limit 1")" "true,true,true"
+check "missed slot caught up: a scheduled backup finished inside the web service" "$(docker logs "$WEB" 2>&1 | { grep -c 'Daily backup finished' || true; })" "1"
+check "latest backup_runs: ok, encrypted, off-site ok" "$(psql "$APP_URL" -tAc "select ok||','||encrypted||','||coalesce(offsite_ok::text,'null') from backup_runs order by id desc limit 1")" "true,true,true"
 # 6. restart (redeploy): schema check passes again, data unchanged
 RUNS=$(psql "$APP_URL" -tAc "select count(*) from backup_runs")
 docker restart "$WEB" >/dev/null; sleep 2; R="$(wait_web)"; check "restart: serves again (schedule kept)" "$R" "up"

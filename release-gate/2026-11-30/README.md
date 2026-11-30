@@ -31,3 +31,18 @@ Verdict: **NO-GO (operational) for both, with no code blocker left.** The Rent C
 | 4 | OCR TEST = future TEST copy | Kept; realigned after its archive (procedure, step 4). |
 | 5 | Railway CLIENT changes | Prepared, not applied (`RAILWAY-CLIENT-CHANGES-AND-RUN-ORDER.md`). The staged Rent-Client-App still has **preDeploy migrate**, the wrong variable `OFFSITE_REQUIRED`, and source `4e953c7`; PNEU-Client-Web has no SMTP variables. Exact changes and new migration job services are listed. |
 | 6 | Run order (R2, SMTP, clean start-up) | Same document, section C. |
+
+## Targeted fix (RELEASE-REVIEW-20261130-03), rent-car-app #42 at `7e95806`
+- **Defect fixed:** a local-OK backup whose **R2 copy failed** (`ok=true`, `offsite_ok=false`, exit 3) counted as the day's success and stopped retries. With a required off-site copy, success = `ok AND encrypted AND offsite_ok IS TRUE`; local-only mode is unchanged apart from the encryption requirement.
+- **Inside the lock:** the full decision (success, attempt count, retry delay) is re-evaluated.
+- **Persistent attempts:** an attempt that leaves no row is recorded as a failed `backup_runs` row, so the counter and the delay survive restarts.
+- **DST:** the day runs from one local slot to the next (23 h or 25 h).
+- **`BACKUP_RETRY_MINUTES`** is wired up (it was already documented).
+- **Grants** are applied in one transaction and refuse the migration role itself, table owners and elevated roles.
+- **Tests:** +7, 23 in `release-boot`; CI 46451670156 ✅ (**356 server + 91 web**); OCR smoke test 46451684311 ✅.
+- **Production test on PostgreSQL 18, image `7e95806`: 29/29** (`rent-car/results/prod-pg18-7e95806.json`):
+  - **R2 down:** the catch-up records `ok=true, offsite_ok=false` and is logged as an off-site failure;
+  - **R2 back:** after the retry delay and a restart, it is retried and succeeds (1 failed + 1 full success; the attempt is counted across the restart);
+  - then no extra run after another restart;
+  - restore of the downloaded copy into a separate PostgreSQL 18, with identical counts.
+- **Not claimed:** exactly once; one global alert; a backup on a day when every attempt fails. The S3 stand-in is `moto`; real R2 is still pending the client key.
