@@ -1,0 +1,159 @@
+{
+ "rehearsal": "rent-car-production-pg18",
+ "image": "local/rentcar-rc:660386c",
+ "postgres": "18 (throwaway container)",
+ "offsite": "local S3-compatible stand-in (moto), not R2",
+ "ok": true,
+ "assertions": [
+  {
+   "check": "throwaway PostgreSQL major version",
+   "actual": "18",
+   "expected": "18",
+   "pass": true
+  },
+  {
+   "check": "web before the migration job refuses to start",
+   "actual": "exited",
+   "expected": "exited",
+   "pass": true
+  },
+  {
+   "check": "refusal reason: run the migration job first",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "migration job (owner role) applies the schema",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "runtime role cannot INSERT into schema_migrations",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "runtime role cannot UPDATE schema_migrations",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "runtime role cannot DELETE schema_migrations",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "runtime role can read schema_migrations (start-up check)",
+   "actual": "allowed",
+   "expected": "allowed",
+   "pass": true
+  },
+  {
+   "check": "web with MIGRATION_DATABASE_URL refuses to start",
+   "actual": "exited",
+   "expected": "exited",
+   "pass": true
+  },
+  {
+   "check": "production start (npm run start -w server) as the runtime role",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "start command did not migrate",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "synthetic books over HTTPS with secure cookies (production settings)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "login over HTTPS sets a __Host- session cookie with Secure and HttpOnly",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "restart with a slot already passed: serves",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "missed slot caught up at start-up inside the web service",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "backup_runs: ok, encrypted, off-site ok",
+   "actual": "true,true,true",
+   "expected": "true,true,true",
+   "pass": true
+  },
+  {
+   "check": "restart: serves again (schedule kept)",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "restart the same day: no second backup (deduplicated through backup_runs)",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "restart: data unchanged (payments/contracts/expenses)",
+   "actual": "5/1/1",
+   "expected": "5/1/1",
+   "pass": true
+  },
+  {
+   "check": "backup-drill (image, PG18) restores the off-site copy and proves it",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "off-site copy downloaded (objects)",
+   "actual": "yes",
+   "expected": "yes",
+   "pass": true
+  },
+  {
+   "check": "verify-backup on the downloaded copy",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "restore-backup into a separate empty PostgreSQL 18 (no public exposure)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "restored data equals the source (table counts)",
+   "actual": "contracts=1 customers=1 expenses=1 payments=5 schema_migrations=20 stored_files=1",
+   "expected": "contracts=1 customers=1 expenses=1 payments=5 schema_migrations=20 stored_files=1",
+   "pass": true
+  },
+  {
+   "check": "restored payments present",
+   "actual": "yes",
+   "expected": "yes",
+   "pass": true
+  }
+ ]
+}

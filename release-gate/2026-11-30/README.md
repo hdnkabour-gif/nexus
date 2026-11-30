@@ -20,3 +20,14 @@ No deploy, no merge into `main`, no Apply Changes, nothing deleted, no secret pr
 - Exactly two copies per app (TEST + clean CLIENT): see the table in `OLD-DATA-ARCHIVE-PROCEDURE.md`.
 
 Verdict: **NO-GO (operational) for both, with no code blocker left.** The Rent Car change is in PR #42.
+
+## Finalization round (RELEASE-REVIEW-20261130-02), rent-car-app #42 at `660386c`
+| # | Item | Result |
+|---|---|---|
+| 1 | Daily backup: missed slot, restart, dedupe, retry, alert | Scheduler rewritten:<br>- checks every 5 minutes, with **catch-up** of a missed slot;<br>- re-checks `backup_runs` inside the lock, so there is **no second run the same day**, even across instances;<br>- at most 3 retries, 30 minutes apart, then **one failure alert**;<br>- `stop()` never re-arms;<br>- at least once per day, never "exactly once".<br>+7 unit/DB tests, including restart across the slot, sequential replicas, lock loss, a job that cannot start, stop during a run, DST gap and fold. A real double-count bug was caught by these tests and fixed. |
+| 2 | `schema_migrations` vs the runtime role | The migration job (`RUNTIME_DB_ROLE`) grants data access and **read-only** `schema_migrations`. INSERT, UPDATE and DELETE are refused (tested). The ledgers stay protected by owner-owned triggers. |
+| 1–2 proof | Production test on PostgreSQL 18, image `local/rentcar-rc:660386c` | **25/25** (`rent-car/results/prod-pg18-660386c.json`): everything from the 14/14 run, plus:<br>- `schema_migrations` read-only;<br>- **a missed slot caught up at start-up**;<br>- **no second backup after a restart the same day**;<br>- download of the off-site copy, `verify-backup`, then restore into a **separate** PostgreSQL 18 (127.0.0.1 only) with identical counts. |
+| 3 | Archive procedure (old demo, OCR TEST) | **Revised** (`OLD-DATA-ARCHIVE-PROCEDURE.md`): `BACKUP_KEEP_LOCAL=false`, a dedicated archive bucket and key, PostgreSQL **18** (both old DBs are `postgres-ssl:18`), writes paused, secrets read without echo, source inventory, restore of the **downloaded** copy. The old tooling (`781ab81`, `3a2b28b`) is **identical** to the candidate's, apart from the scheduler, so the 25/25 rehearsal applies. |
+| 4 | OCR TEST = future TEST copy | Kept; realigned after its archive (procedure, step 4). |
+| 5 | Railway CLIENT changes | Prepared, not applied (`RAILWAY-CLIENT-CHANGES-AND-RUN-ORDER.md`). The staged Rent-Client-App still has **preDeploy migrate**, the wrong variable `OFFSITE_REQUIRED`, and source `4e953c7`; PNEU-Client-Web has no SMTP variables. Exact changes and new migration job services are listed. |
+| 6 | Run order (R2, SMTP, clean start-up) | Same document, section C. |

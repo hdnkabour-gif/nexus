@@ -20,7 +20,7 @@ export BACKUP_PASSPHRASE="drill-$(openssl rand -hex 16)"
 ASSERTS=(); FAILED=0
 check() { local ok=false; [ "$2" = "$3" ] && ok=true || FAILED=1; ASSERTS+=("$(python3 -c 'import json,sys;print(json.dumps({"check":sys.argv[1],"actual":sys.argv[2],"expected":sys.argv[3],"pass":sys.argv[4]=="true"}))' "$1" "$2" "$3" "$ok")"); echo "$([ $ok = true ] && echo PASS || echo FAIL)  $1  (actual=$2 expected=$3)"; }
 owned() { [ "$(docker inspect -f '{{index .Config.Labels "nexus.disposable"}}' "$1" 2>/dev/null)" = "$RUN" ]; }
-teardown() { set +e; kill $TPID $MPID 2>/dev/null; for c in "$WEB" "$PG"; do owned "$c" && docker rm -f "$c" >/dev/null 2>&1; done; docker volume ls -q --filter "label=nexus.disposable=$RUN" | xargs -r docker volume rm >/dev/null 2>&1; rm -rf "$W" "$REPO/server/.drill-drive.mjs"; }
+teardown() { set +e; kill $TPID $MPID 2>/dev/null; for c in "$WEB" "$PG" "$RUN-db2"; do owned "$c" && docker rm -f "$c" >/dev/null 2>&1; done; docker volume ls -q --filter "label=nexus.disposable=$RUN" | xargs -r docker volume rm >/dev/null 2>&1; rm -rf "$W" "$REPO/server/.drill-drive.mjs"; }
 TPID=""; MPID=""; trap teardown EXIT
 docker run -d --name "$PG" --label "nexus.disposable=$RUN" -p "127.0.0.1:$DBP:5432" -e POSTGRES_USER=bootstrap -e POSTGRES_PASSWORD="$SPW" -e POSTGRES_DB=rc_test postgres:18 >/dev/null
 owned "$PG" || { echo "FATAL: database container is not this run's disposable container" >&2; exit 1; }
@@ -49,17 +49,22 @@ wait_web() { local i; for i in $(seq 60); do docker inspect -f '{{.State.Running
 start_web; R="$(wait_web)"; check "web before the migration job refuses to start" "${R%%:*}" "exited"
 check "refusal reason: run the migration job first" "$(docker logs "$WEB" 2>&1 | grep -c 'run the migration job first')" "1"
 # 2. migration job with the owner credential only
-MJ=0; docker run --rm "${COMMON[@]}" -e MIGRATION_DATABASE_URL="$OWNER_URL" "$IMG" npm run migrate:prod -w server > "$W/mig.out" 2>&1 || MJ=$?
+MJ=0; docker run --rm "${COMMON[@]}" -e MIGRATION_DATABASE_URL="$OWNER_URL" -e RUNTIME_DB_ROLE=rc_app "$IMG" npm run migrate:prod -w server > "$W/mig.out" 2>&1 || MJ=$?
 check "migration job (owner role) applies the schema" "$MJ" "0"
+RW() { psql "$APP_URL" -tAc "$1" >/dev/null 2>&1 && echo allowed || echo refused; }
+check "runtime role cannot INSERT into schema_migrations" "$(RW "insert into schema_migrations(version,name,checksum) values ('9998','forged','x')")" "refused"
+check "runtime role cannot UPDATE schema_migrations" "$(RW "update schema_migrations set checksum='x'")" "refused"
+check "runtime role cannot DELETE schema_migrations" "$(RW "delete from schema_migrations")" "refused"
+check "runtime role can read schema_migrations (start-up check)" "$(RW "select count(*) from schema_migrations")" "allowed"
 # 3. the web must refuse if the migration credential is placed on it
 start_web -e MIGRATION_DATABASE_URL="$OWNER_URL"; R="$(wait_web)"; check "web with MIGRATION_DATABASE_URL refuses to start" "${R%%:*}" "exited"
 # 4. production start (exact image CMD), runtime role, HTTPS, scheduled backup in 2 minutes (local time)
-AT=$(TZ=Africa/Casablanca date -d '+2 minutes' +%H:%M)
-start_web -e BACKUP_DAILY_AT="$AT"; R="$(wait_web)"; check "production start (npm run start -w server) as the runtime role" "$R" "up"
+AT=$(TZ=Africa/Casablanca date -d '-1 minutes' +%H:%M)   # slot already passed: the start-up check must catch up
+start_web; R="$(wait_web)"; check "production start (npm run start -w server) as the runtime role" "$R" "up"
 check "start command did not migrate" "$(docker logs "$WEB" 2>&1 | { grep -c 'Applied:\|Database is up to date' || true; })" "0"
 openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=127.0.0.1 -keyout "$W/k.pem" -out "$W/c.pem" -days 1 >/dev/null 2>&1
 node "$HERE/tls-proxy.mjs" "$W/k.pem" "$W/c.pem" $TLS $APP & TPID=$!; sleep 1
-(cd "$REPO/server" && DATABASE_URL="$APP_URL" NODE_ENV=development npx tsx src/scripts/seed-dev.ts) > "$W/seed.out" 2>&1
+(cd "$REPO/server" && DATABASE_URL="$APP_URL" NODE_ENV=development npx tsx src/scripts/seed-dev.ts) > "$W/seed.out" 2>&1 || { grep -viE "password" "$W/seed.out" | tail -6 >&2; exit 1; }
 cp "$HERE/../../2026-11-20/rent-car/drive.mjs" "$REPO/server/.drill-drive.mjs"
 DRV=0; (cd "$REPO/server" && BASE="https://127.0.0.1:$TLS" DATABASE_URL="$APP_URL" SEED_OUT="$W/seed.out" NODE_TLS_REJECT_UNAUTHORIZED=0 NO_PROXY=127.0.0.1 no_proxy=127.0.0.1 node ./.drill-drive.mjs) > "$W/drive.out" 2>&1 || DRV=$?; rm -f "$REPO/server/.drill-drive.mjs"
 check "synthetic books over HTTPS with secure cookies (production settings)" "$DRV" "0"
@@ -68,16 +73,37 @@ python3 -c 'import json,sys;print(json.dumps({"email":"manager@example.test","pa
 SC=$(curl -sk --noproxy '*' -o /dev/null -D - -X POST "https://127.0.0.1:$TLS/api/auth/login" -H 'content-type: application/json' -H 'X-Requested-With: fleetora' --data @"$W/login.json" | tr -d '\r' | grep -i '^set-cookie:' || true)
 check "login over HTTPS sets a __Host- session cookie with Secure and HttpOnly" "$(echo "$SC" | grep -i '__Host-' | grep -i 'secure' | grep -ci 'httponly' || true)" "1"
 BEFORE=$(psql "$APP_URL" -tAc "select (select count(*) from payments)||'/'||(select count(*) from contracts)||'/'||(select count(*) from expenses)")
-# 5. scheduled daily backup fires inside the web service (owns /data), off-site required
+# 5. the service was down at the slot: restart WITH the schedule; the start-up check must catch up
+start_web -e BACKUP_DAILY_AT="$AT"; R="$(wait_web)"; check "restart with a slot already passed: serves" "$R" "up"
 for i in $(seq 200); do psql "$APP_URL" -tAc "select count(*) from backup_runs" 2>/dev/null | grep -q '^[1-9]' && break; sleep 2; done
-check "scheduled backup ran inside the web service" "$(docker logs "$WEB" 2>&1 | grep -c 'Daily backup finished')" "1"
+check "missed slot caught up at start-up inside the web service" "$(docker logs "$WEB" 2>&1 | { grep -c 'Daily backup finished' || true; })" "1"
 check "backup_runs: ok, encrypted, off-site ok" "$(psql "$APP_URL" -tAc "select ok||','||encrypted||','||coalesce(offsite_ok::text,'null') from backup_runs order by id desc limit 1")" "true,true,true"
 # 6. restart (redeploy): schema check passes again, data unchanged
-docker restart "$WEB" >/dev/null; sleep 2; R="$(wait_web)"; check "restart: serves again" "$R" "up"
+RUNS=$(psql "$APP_URL" -tAc "select count(*) from backup_runs")
+docker restart "$WEB" >/dev/null; sleep 2; R="$(wait_web)"; check "restart: serves again (schedule kept)" "$R" "up"
+sleep 20; check "restart the same day: no second backup (deduplicated through backup_runs)" "$(psql "$APP_URL" -tAc "select count(*) from backup_runs")" "$RUNS"
 check "restart: data unchanged (payments/contracts/expenses)" "$(psql "$APP_URL" -tAc "select (select count(*) from payments)||'/'||(select count(*) from contracts)||'/'||(select count(*) from expenses)")" "$BEFORE"
 # 7. restore drill from the off-site copy with the image's own tools (pg 18 client), into a NEW database inside the throwaway server
 DR=0; docker run --rm "${COMMON[@]}" -e DRILL_ADMIN_DATABASE_URL="$ADMIN_URL" -e DATABASE_URL="$APP_URL" -e DRILL_REPORT=/data/drill.json "$IMG" sh -c 'node server/dist/src/scripts/backup-drill.js && cat /data/drill.json' > "$W/drill.out" 2>&1 || DR=$?
 check "backup-drill (image, PG18) restores the off-site copy and proves it" "$DR" "0"
+# 8. archive procedure: DOWNLOAD the off-site copy, verify it, restore it into a SECOND throwaway PostgreSQL 18
+#    (127.0.0.1 only, never exposed), compare table by table. Same tooling as the old builds (781ab81, 3a2b28b).
+PG2="$RUN-db2"; DBP2=$(free_port)
+docker run -d --name "$PG2" --label "nexus.disposable=$RUN" -p "127.0.0.1:$DBP2:5432" -e POSTGRES_USER=bootstrap -e POSTGRES_PASSWORD="$SPW" -e POSTGRES_DB=restore_target postgres:18 >/dev/null
+owned "$PG2" || exit 1; for i in $(seq 60); do docker exec "$PG2" pg_isready -U bootstrap -d restore_target >/dev/null 2>&1 && break; sleep 1; done; sleep 2
+mkdir -p "$W/download"
+if [ -n "${R2_ENV:-}" ]; then NOBJ=$(python3 "$HERE/download-offsite.py" "$R2_ENV" x "drill-$RUN/" "$W/download"); else NOBJ=$("$(dirname "$MOTO")/python" "$HERE/download-offsite.py" "http://127.0.0.1:$S3" fleetora-drill release/ "$W/download" testkey testsecret); fi
+FOLDER=$(ls "$W/download" | grep '^fleetora-backup-' | sort | tail -1)
+check "off-site copy downloaded (objects)" "$([ "${NOBJ:-0}" -gt 2 ] && echo yes || echo no)" "yes"
+docker volume create --label "nexus.disposable=$RUN" "$RUN-restore" >/dev/null
+VB=0; docker run --rm --network host -e BACKUP_PASSPHRASE -v "$W/download:/dl:ro" "$IMG" node server/dist/src/scripts/verify-backup.js "/dl/$FOLDER" > "$W/verify.out" 2>&1 || VB=$?
+check "verify-backup on the downloaded copy" "$VB" "0"
+RB=0; docker run --rm --network host -e BACKUP_PASSPHRASE -e NODE_ENV=production -e DATABASE_URL="postgres://bootstrap:$SPW@127.0.0.1:$DBP2/restore_target" -e FLEETORA_RESTORE_TARGET=restore_target -e STORAGE_DIR=/restored/files -v "$RUN-restore:/restored" -v "$W/download:/dl:ro" "$IMG" node server/dist/src/scripts/restore-backup.js "/dl/$FOLDER" > "$W/restore.out" 2>&1 || RB=$?
+check "restore-backup into a separate empty PostgreSQL 18 (no public exposure)" "$RB" "0"
+CMP() { docker exec "$1" psql -U bootstrap -d "$2" -tAc "select string_agg(t||'='||n,' ' order by t) from (select 'payments' t,(select count(*) from payments) n union all select 'contracts',(select count(*) from contracts) union all select 'expenses',(select count(*) from expenses) union all select 'customers',(select count(*) from customers) union all select 'stored_files',(select count(*) from stored_files) union all select 'schema_migrations',(select count(*) from schema_migrations)) x"; }
+check "restored data equals the source (table counts)" "$(CMP "$PG2" restore_target)" "$(CMP "$PG" rc_test)"
+NPAY=$(docker exec "$PG2" psql -U bootstrap -d restore_target -tAc "select count(*) from payments"); check "restored payments present" "$([ "$NPAY" -gt 0 ] && echo yes || echo no)" "yes"
+owned "$PG2" && docker rm -f "$PG2" >/dev/null
 python3 - "$OUT" "$FAILED" "$IMG" "${ASSERTS[@]}" <<'PY'
 import json,sys
 out,failed,img,*a=sys.argv[1:]
