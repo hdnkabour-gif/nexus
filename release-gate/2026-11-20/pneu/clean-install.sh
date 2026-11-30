@@ -8,6 +8,14 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 IMG="${IMG:?set IMG}"; OUT="${1:-$WORK/clean-install-result.json}"
 trap cleanup EXIT
 make_env
+# Since PNEU 2084f76 (Pneumatiques-MOUHIM#36) the strict go-live audit also requires that backup alert
+# e-mails can leave: MAIL_MAILER=log is refused. The CLIENT uses the Brevo HTTPS mailer, so the rehearsal
+# gets the same shape with a random SYNTHETIC key. The network is --internal (no route out): nothing can
+# be sent. GATE_MAIL=log keeps the former configuration.
+if [ "${GATE_MAIL:-brevo}" = brevo ]; then
+  sed -i 's/^MAIL_MAILER=log$/MAIL_MAILER=brevo/' "$WORK/app.env"
+  printf 'BREVO_API_KEY=synthetic-%s\nMAIL_FROM_ADDRESS=alertes@pneu-mouhim.ma\nBACKUP_NOTIFY_EMAIL=proprietaire@pneu-mouhim.ma\n' "$(openssl rand -hex 16)" >> "$WORK/app.env"
+fi
 fresh_db
 start_app "$IMG"
 SQL() { docker exec "$DBC" psql -U mouhim_rc -d mouhim_rc -tAc "$1"; }
@@ -33,6 +41,10 @@ if grep -q 'Invoice numbering approval:' "$WORK/audit.out"; then
   AUDIT=0; docker exec "$WEB" php artisan app:go-live-audit --strict > "$WORK/audit2.out" 2>&1 || AUDIT=$?
   assert_eq "go-live audit --strict passes once the owner approved the numbering" "$AUDIT" "0"
   assert_eq "private documents storage reported PASS" "$(grep -c 'Private documents storage: PASS' "$WORK/audit2.out")" "1"
+  if grep -q 'Backup alert e-mail:' "$WORK/audit2.out"; then
+    assert_eq "backup alert e-mail reported PASS (Brevo HTTPS shape, synthetic key)" "$(grep -c 'Backup alert e-mail: PASS' "$WORK/audit2.out")" "1"
+    assert_eq "the synthetic Brevo key is never printed by the audit" "$(grep -c 'synthetic-' "$WORK/audit.out" "$WORK/audit2.out" | awk -F: '{s+=$2} END {print s}')" "0"
+  fi
 else
   assert_eq "go-live audit --strict passes on a fresh install" "$AUDIT" "0"
 fi
