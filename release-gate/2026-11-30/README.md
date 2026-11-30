@@ -1,0 +1,22 @@
+# Release blockers: 2026-11-30 (follows PRE-ACTIVATION-EVIDENCE-REVIEW-20261130-01)
+No deploy, no merge into `main`, no Apply Changes, nothing deleted, no secret printed or committed.
+
+| # | Blocker | Result | Evidence |
+|---|---|---|---|
+| 1, 2 | RENT CAR migrate/runtime conflict, including **start** | **Fixed in rent-car-app PR #42 `c347af9`** (based on #41 `4e953c7`). `start` = server only. Migrations run in a separate job with `MIGRATION_DATABASE_URL` (owner). Start-up fails closed on a migration credential present, an unreadable, missing, unknown or checksum-changed schema. +9 tests. CI 46412372426 ✅, OCR container smoke test 46412380096 ✅ | `rent-car/results/prod-pg18-c347af9.json` |
+| 3 | Daily backup inside the `/data` service | Fixed in PR #42 (`BACKUP_DAILY_AT`, `BACKUP_TIMEZONE`, advisory lock). It **fired by itself** in the production test: `backup_runs` ok, encrypted, off-site ok | same |
+| 4 | PostgreSQL 18, production settings, restart | **14/14** with the exact image (`local/rentcar-rc:c347af9`, `pg_dump` 18.7):<br>- refuses before the migration job, and with the migration credential;<br>- the migration job runs as owner;<br>- production start (`npm run start -w server`, `NODE_ENV=production`) as runtime, without migrating;<br>- HTTPS with a `__Host-` cookie, `Secure` + `HttpOnly`;<br>- books written;<br>- the scheduled backup;<br>- restart with unchanged data;<br>- restore drill from the off-site copy | same |
+| 5 | PNEU start-up and migrations with separated accounts | **13/13, no code change** (images `ea55329` → `5dae30e`, PostgreSQL 18):<br>- first deploy on an empty database: the runtime role refuses (creates nothing);<br>- upgrade: the candidate refuses until the owner migration job, then serves;<br>- restart OK;<br>- the runtime role has no DDL and no other database | `pneu/results/roles-boot-pg18-5dae30e.json` |
+| 6 | Old RENT CAR demo and OCR TEST | **Procedure ready, not executed** (owner): dashboard volume backups + an application-consistent encrypted archive through `railway ssh` (no public proxy) + an isolated restore. 0 backups found on all 4 volumes | `OLD-DATA-ARCHIVE-PROCEDURE.md` |
+| 7 | R2 for both new buckets + SMTP | **Scripts ready, waiting for the keys**:<br>- `pneu/r2-roundtrip-smtp.sh` (validated once on the old bucket: 5/5, mail = log);<br>- `rent-car/prod-pg18.sh` with `R2_ENV`. | scripts |
+| 8 | Test scripts on a non-isolated database / DROP | New scripts create **their own** throwaway container (unique name + label + random port), re-check the label before teardown, and issue **no DROP**. The older `2026-11-26` script now refuses to run without the cluster's `system_identifier` attestation | scripts |
+
+## Remaining blockers (owner)
+- Apply the **client buckets' scoped keys** (staged, not applied), then run the two R2 scripts. Configure real SMTP + `BACKUP_NOTIFY_EMAIL` for PNEU and confirm the e-mail arrives (manual check).
+- Steps 1–3 of `OLD-DATA-ARCHIVE-PROCEDURE.md` for the old Rent Car demo and OCR TEST, **before** any switch.
+- On Railway, create the owner and runtime roles, plus a migration job service (Rent Car: `migrate:prod`; PNEU: `php artisan migrate --force` with the owner `DB_*`). Give the web services only the runtime role.
+- Review and merge #42 into the release candidate (not into `main`). The PNEU candidate is unchanged.
+- Business acceptance (the PNEU first invoice number and shop test; the Rent Car manager's 20 steps) on the TEST copy.
+- Exactly two copies per app (TEST + clean CLIENT): see the table in `OLD-DATA-ARCHIVE-PROCEDURE.md`.
+
+Verdict: **NO-GO (operational) for both, with no code blocker left.** The Rent Car change is in PR #42.

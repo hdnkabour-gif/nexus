@@ -1,0 +1,93 @@
+{
+ "rehearsal": "rent-car-production-pg18",
+ "image": "local/rentcar-rc:c347af9",
+ "postgres": "18 (throwaway container)",
+ "offsite": "local S3-compatible stand-in (moto), not R2",
+ "ok": true,
+ "assertions": [
+  {
+   "check": "throwaway PostgreSQL major version",
+   "actual": "18",
+   "expected": "18",
+   "pass": true
+  },
+  {
+   "check": "web before the migration job refuses to start",
+   "actual": "exited",
+   "expected": "exited",
+   "pass": true
+  },
+  {
+   "check": "refusal reason: run the migration job first",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "migration job (owner role) applies the schema",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "web with MIGRATION_DATABASE_URL refuses to start",
+   "actual": "exited",
+   "expected": "exited",
+   "pass": true
+  },
+  {
+   "check": "production start (npm run start -w server) as the runtime role",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "start command did not migrate",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "synthetic books over HTTPS with secure cookies (production settings)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "login over HTTPS sets a __Host- session cookie with Secure and HttpOnly",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "scheduled backup ran inside the web service",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "backup_runs: ok, encrypted, off-site ok",
+   "actual": "true,true,true",
+   "expected": "true,true,true",
+   "pass": true
+  },
+  {
+   "check": "restart: serves again",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "restart: data unchanged (payments/contracts/expenses)",
+   "actual": "5/1/1",
+   "expected": "5/1/1",
+   "pass": true
+  },
+  {
+   "check": "backup-drill (image, PG18) restores the off-site copy and proves it",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  }
+ ]
+}

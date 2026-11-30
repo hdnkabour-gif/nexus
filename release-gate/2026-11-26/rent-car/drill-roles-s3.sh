@@ -7,6 +7,14 @@
 # Usage: REPO=/path/rent-car-app (built) MOTO=/path/moto_server ./drill-roles-s3.sh [result.json]
 set -Eeuo pipefail
 trap 'echo "FATAL: line ${LINENO}: ${BASH_COMMAND}" >&2' ERR
+# SAFETY (pre-activation review 2026-11-30): this older script uses fixed database/role names and DROPs them
+# on the local cluster. It must never run against a shared or live server. Prefer
+# release-gate/2026-11-30/rent-car/prod-pg18.sh (its own throwaway container, no DROP). To run this one, you
+# must attest the exact throwaway cluster: RENT_DRILL_DISPOSABLE_CLUSTER=<system_identifier of that cluster>
+# (SELECT system_identifier FROM pg_control_system()), and the cluster must be local (unix socket).
+SYSID="$(su postgres -c "psql -tAc 'select system_identifier from pg_control_system()'" 2>/dev/null || true)"
+[ -n "${RENT_DRILL_DISPOSABLE_CLUSTER:-}" ] && [ "$RENT_DRILL_DISPOSABLE_CLUSTER" = "$SYSID" ] || { echo "REFUSED: attest the throwaway cluster with RENT_DRILL_DISPOSABLE_CLUSTER=<its system_identifier>; use 2026-11-30/rent-car/prod-pg18.sh instead" >&2; exit 2; }
+for d in $(su postgres -c "psql -tAc \"select datname from pg_database where not datistemplate and datname not in ('postgres','rent_drill_dev','rent_other_dev') and datname !~ '^(fleetora_|nexus_|tijara|amz)'\""); do echo "REFUSED: unexpected database [$d] on this cluster: not a throwaway cluster" >&2; exit 2; done
 REPO="${REPO:?}"; MOTO="${MOTO:?}"; OUT="${1:-$(mktemp -d)/result.json}"; S="$REPO/server"
 W="$(mktemp -d)"; chmod 700 "$W"; HERE="$(cd "$(dirname "$0")" && pwd)"
 OPW=$(openssl rand -hex 16); APW=$(openssl rand -hex 16); DPW=$(openssl rand -hex 16); export BACKUP_PASSPHRASE="drill-$(openssl rand -hex 16)"

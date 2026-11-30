@@ -96,7 +96,13 @@ means new CI on the new SHA, and the gates that the change affects must be run a
 
 ### 2.1 Railway preparation (Staging first, then production)
 1. 🔒 A **separate Staging** environment (or project) from the same repository. Use the existing `.railway/railway.ts` definition: one app service plus PostgreSQL.
-2. Build: `npm ci --include=dev && npm run build`. Start: `npm run start -w server`. **preDeploy:** `node server/dist/src/scripts/migrate.js` (forward-only, idempotent). **It must run with the OWNER role** (proven 2026-11-26: the runtime role cannot create the migrations table). For example, preDeploy `sh -c 'DATABASE_URL="$MIGRATION_DATABASE_URL" node server/dist/src/scripts/migrate.js'`, with `MIGRATION_DATABASE_URL` set to the owner role. The app's `DATABASE_URL` then uses the runtime role. Healthcheck: `/api/health/db` (timeout 30 s).
+2. **(Superseded 2026-11-30 by rent-car-app PR #42 `c347af9`.)** Build: `npm ci --include=dev && npm run build`.
+   - **Web service:** `npm run start -w server` (server only; it **no longer migrates**), with `DATABASE_URL` = **runtime** role. It refuses to start if `MIGRATION_DATABASE_URL` is present, or if the schema does not match the build.
+   - **Migration job:** a separate one-off service using the same image: `npm run migrate:prod -w server`, with `MIGRATION_DATABASE_URL` = **owner** role. Run it before each deploy that brings migrations.
+   - Do **not** use the web service's preDeploy for the client: preDeploy shares the web service's variables.
+   - **Daily backup inside the web service:** `BACKUP_DAILY_AT=02:00`, `BACKUP_TIMEZONE=Africa/Casablanca`.
+   - Healthcheck: `/api/health/db` (timeout 30 s).
+   - Proven on PostgreSQL 18 with the image: `release-gate/2026-11-30/rent-car/results/prod-pg18-c347af9.json` (14/14).
 3. 🔒 A volume mounted at **`/data`**, with Railway volume backups DAILY + WEEKLY (as declared in `railway.ts`).
 4. Generate the public domain, then set `APP_ORIGINS` to that exact `https://` origin.
 
