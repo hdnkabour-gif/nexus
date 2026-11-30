@@ -22,6 +22,21 @@ set -Eeuo pipefail
 MODE="${1:-}"; LABEL="${2:-}"
 case "$MODE" in inventory|archive) ;; *) echo "usage: bash old-env-archive.sh inventory|archive old-demo|ocr-test [r2-endpoint] [bucket]" >&2; exit 64;; esac
 case "$LABEL" in old-demo|ocr-test) ;; *) echo "label must be old-demo or ocr-test" >&2; exit 64;; esac
+# Service variables: an SSH shell normally has them; if not, take them from the running app process (never printed).
+if [ -z "${DATABASE_URL:-}" ] && [ -r /proc/1/environ ]; then
+  while IFS= read -r -d '' kv; do n="${kv%%=*}"; if [[ "$n" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && [ -z "${!n:-}" ]; then export "$kv"; fi; done < /proc/1/environ
+  echo "Service variables loaded from the running app process."
+fi
+# Exact target (read-only discovery 2026-11-30): refuse any other service, including the new CLIENT services.
+case "$LABEL" in
+  old-demo) EXP_SVC=b9f4e6a5-cd80-4707-9efd-47f809894f9f; EXP_ENV=50ee0d5b-fd0c-4f9b-a209-d083b9e1c9d4 ;;
+  ocr-test) EXP_SVC=f987df3a-973b-4f0a-b8ca-40fdc84f4018; EXP_ENV=e1eff892-e265-46b2-8f96-061373cddc46 ;;
+esac
+if [ "${RAILWAY_SERVICE_ID:-}" != "$EXP_SVC" ] || [ "${RAILWAY_ENVIRONMENT_ID:-}" != "$EXP_ENV" ]; then
+  echo "STOP: wrong target. This shell is service '${RAILWAY_SERVICE_NAME:-?}' (${RAILWAY_SERVICE_ID:-no id}) in environment '${RAILWAY_ENVIRONMENT_NAME:-?}', not the $LABEL service $EXP_SVC in environment $EXP_ENV. Nothing was done." >&2
+  exit 65
+fi
+echo "Target confirmed: $LABEL = project '${RAILWAY_PROJECT_NAME:-?}' / environment '${RAILWAY_ENVIRONMENT_NAME:-?}' / service '${RAILWAY_SERVICE_NAME:-?}' ($RAILWAY_SERVICE_ID), volume '${RAILWAY_VOLUME_NAME:-?}'."
 [ -f /app/server/dist/src/scripts/backup.js ] && [ -f /app/server/dist/src/backup/offsite.js ] || { echo "STOP: this is not the Rent Car app service (/app/server/dist missing)." >&2; exit 64; }
 [ -n "${DATABASE_URL:-}" ] || { echo "STOP: DATABASE_URL is not set: open this shell with railway ssh on the app service." >&2; exit 64; }
 [ -n "${STORAGE_DIR:-}" ] || { echo "STOP: STORAGE_DIR is not set in this service." >&2; exit 64; }

@@ -21,12 +21,13 @@ docker run -d --name "$R-src" --label nexus.disposable="$R" --network "$NET" -e 
 for i in $(seq 60); do docker exec "$R-src" pg_isready -U postgres -d railway >/dev/null 2>&1 && break; sleep 1; done; sleep 2
 pass=0; fail=0; ok() { echo "PASS $1"; pass=$((pass+1)); }; ko() { echo "FAIL $1"; fail=$((fail+1)); }
 
-app() { # $1 name  $2 STORAGE_DIR  $3 db name
+app() { # $1 name  $2 STORAGE_DIR  $3 db name  $4 Railway service id  $5 Railway environment id
   docker exec "$R-src" psql -U postgres -qc "CREATE DATABASE $3" >/dev/null
   docker volume create "$R-v$1" >/dev/null
   docker run -d --name "$R-$1" --label nexus.disposable="$R" --network "$NET" --add-host host.docker.internal:host-gateway -v "$R-v$1:/data" \
     -e DATABASE_URL="postgres://postgres:$PW@$R-src:5432/$3" -e STORAGE_DIR="$2" -e RAILWAY_VOLUME_MOUNT_PATH=/data -e NODE_ENV=production \
-    -e RAILWAY_GIT_COMMIT_SHA=synthetic000000 --entrypoint sleep "$IMG" infinity >/dev/null
+    -e RAILWAY_GIT_COMMIT_SHA=synthetic000000 -e RAILWAY_SERVICE_ID="$4" -e RAILWAY_ENVIRONMENT_ID="$5" -e RAILWAY_SERVICE_NAME="sim-$1" \
+    -e RAILWAY_ENVIRONMENT_NAME=simulated -e RAILWAY_PROJECT_NAME=simulated -e RAILWAY_VOLUME_NAME="sim-$1-volume" --entrypoint sleep "$IMG" infinity >/dev/null
   docker exec "$R-$1" bash -c 'cd /app && node server/dist/src/scripts/migrate.js >/dev/null && mkdir -p /data/lost+found && chmod 700 /data/lost+found'
   docker exec "$R-$1" bash -c 'set -e; cd /tmp; head -c 300000 /dev/urandom > f.pdf; S=$(sha256sum f.pdf | cut -c1-64); mkdir -p "$STORAGE_DIR/${S:0:2}"; mv f.pdf "$STORAGE_DIR/${S:0:2}/$S"
     psql "$DATABASE_URL" -qc "INSERT INTO branches(code,name,city) VALUES ('"'"'SYN'"'"','"'"'Synthetic branch'"'"','"'"'Casablanca'"'"');
@@ -41,7 +42,13 @@ verify() { # $1 prefix $2 out $3 passphrase
     EXPECT_FILE="${4:-}" "$HERE/verify-archive.sh" "$EP" fleetora-archive "$1" 781ab81 < /dev/null > "$OUT/$2" 2>&1 || true; }
 
 echo "== case 1: old-demo layout (STORAGE_DIR=/data/files, one unregistered file)"
-app demo /data/files demo
+app demo /data/files demo b9f4e6a5-cd80-4707-9efd-47f809894f9f 50ee0d5b-fd0c-4f9b-a209-d083b9e1c9d4
+set +e; docker exec "$R-demo" bash /tmp/old-env-archive.sh inventory ocr-test > "$OUT/e2e-demo-wrong-target.out" 2>&1; rc=$?; set -e
+[ "$rc" = 65 ] && grep -q 'STOP: wrong target' "$OUT/e2e-demo-wrong-target.out" && ok "wrong label/service => exit 65, nothing done" || ko "wrong target rc=$rc"
+set +e; docker exec -e RAILWAY_SERVICE_ID= "$R-demo" bash /tmp/old-env-archive.sh inventory old-demo > "$OUT/e2e-demo-no-railway-id.out" 2>&1; rc=$?; set -e
+[ "$rc" = 65 ] && grep -q 'no id' "$OUT/e2e-demo-no-railway-id.out" && ok "shell without the Railway service id => exit 65, nothing done" || ko "no railway id rc=$rc"
+set +e; docker exec -e DATABASE_URL= -e STORAGE_DIR= "$R-demo" bash /tmp/old-env-archive.sh inventory old-demo > "$OUT/e2e-demo-env-fallback.out" 2>&1; rc=$?; set -e
+[ "$rc" = 0 ] && grep -q 'loaded from the running app process' "$OUT/e2e-demo-env-fallback.out" && ok "SSH shell without service variables: loaded from the app process, inventory ok" || ko "env fallback rc=$rc"
 docker exec "$R-demo" bash /tmp/old-env-archive.sh inventory old-demo > "$OUT/e2e-demo-inventory.out" 2>&1 && ok "inventory exit 0" || ko "inventory"
 [ "$(grep -o 'INVENTORY_JSON .*' "$OUT/e2e-demo-inventory.out" | cut -d' ' -f2- | python3 -c 'import json,sys;print(json.load(sys.stdin)["volume"]["not_registered"])')" = 1 ] && ok "inventory sees 1 unregistered file" || ko "unregistered count"
 archive demo old-demo e2e-demo-archive.out && ok "archive exit 0" || ko "archive exit"
@@ -56,7 +63,7 @@ verify "$PFX" e2e-demo-verify-wrongpass.out "not-the-passphrase-$PASS"
 grep '^RESULT_JSON ' "$OUT/e2e-demo-verify-wrongpass.out" | cut -d' ' -f2- | python3 -c 'import json,sys;d=json.load(sys.stdin);assert d["ok"] is False and d["verify_exit"]!=0 and d["restore_exit"]!=0 and not d["volume"].get("ok");print("wrong passphrase: verify",d["verify_exit"],"restore",d["restore_exit"],"volume",d["volume"].get("error"))' && ok "restore with a wrong passphrase fails" || ko "wrong passphrase"
 
 echo "== case 2: OCR TEST layout (STORAGE_DIR=/data: staging must not be on /data)"
-app ocr /data ocr
+app ocr /data ocr f987df3a-973b-4f0a-b8ca-40fdc84f4018 e1eff892-e265-46b2-8f96-061373cddc46
 archive ocr ocr-test e2e-ocr-archive.out && ok "ocr archive exit 0" || ko "ocr archive"
 P2=$(grep '^ARCHIVE_RESULT ' "$OUT/e2e-ocr-archive.out" | cut -d' ' -f2- | python3 -c 'import json,sys;print(json.load(sys.stdin)["prefix"])')
 verify "$P2" e2e-ocr-verify.out "$PASS"
