@@ -1,0 +1,104 @@
+{
+ "rehearsal": "rent-car-final-head-roles-s3",
+ "postgres": "16",
+ "offsite": "local S3-compatible stand-in (moto), not real R2",
+ "ok": true,
+ "assertions": [
+  {
+   "check": "migrations applied by the owner role",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "runtime role cannot run migrations (schema rights are the owner's; preDeploy must use the owner URL)",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "synthetic books written through the API as the runtime role",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "encrypted backup as the runtime role, copied off-site (required)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "objects present off-site",
+   "actual": "yes",
+   "expected": "yes",
+   "pass": true
+  },
+  {
+   "check": "no plaintext SQL in the local staging copy",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "backup-drill from the off-site copy proves the restore",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "drill report ok",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "runtime CREATE TABLE",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "runtime DROP TABLE",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "runtime ALTER TABLE",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "runtime TRUNCATE",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "payments exist (books written)",
+   "actual": "t",
+   "expected": "t",
+   "pass": true
+  },
+  {
+   "check": "runtime UPDATE on append-only payments",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "runtime connect to another database (CONNECT revoked from PUBLIC)",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "runtime role attributes (super,createdb,createrole,bypassrls)",
+   "actual": "false,false,false,false",
+   "expected": "false,false,false,false",
+   "pass": true
+  }
+ ]
+}

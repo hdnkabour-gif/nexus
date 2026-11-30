@@ -54,6 +54,8 @@ means new CI on the new SHA, and the gates that the change affects must be run a
 | Optional, existing features | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (secret), `VAPID_SUBJECT`, `EVENING_SUMMARY_AT`, `RUN_SCHEDULER` |
 | Set by Railway (do not set) | `PORT`, `RAILWAY_VOLUME_MOUNT_PATH`, `RAILWAY_ENVIRONMENT_NAME` |
 
+**Database roles (proven 2026-11-26, `release-gate/2026-11-26/pneu/`):** run `php artisan migrate --force` once as the owner role before switching `DB_USERNAME`/`DB_PASSWORD` to the runtime role (DML only). With pending migrations, the runtime role cannot migrate and `web` refuses to start (fail-closed).
+
 **Never set in production:** `DemoSeeder` or `app:staging-demo-data`. Both are refused in production; the clean-install gate proved it.
 
 ### 1.3 Storage and backup checks (after the first deploy, before any real data)
@@ -94,7 +96,7 @@ means new CI on the new SHA, and the gates that the change affects must be run a
 
 ### 2.1 Railway preparation (Staging first, then production)
 1. 🔒 A **separate Staging** environment (or project) from the same repository. Use the existing `.railway/railway.ts` definition: one app service plus PostgreSQL.
-2. Build: `npm ci --include=dev && npm run build`. Start: `npm run start -w server`. **preDeploy:** `node server/dist/src/scripts/migrate.js` (forward-only, idempotent). Healthcheck: `/api/health/db` (timeout 30 s).
+2. Build: `npm ci --include=dev && npm run build`. Start: `npm run start -w server`. **preDeploy:** `node server/dist/src/scripts/migrate.js` (forward-only, idempotent). **It must run with the OWNER role** (proven 2026-11-26: the runtime role cannot create the migrations table). For example, preDeploy `sh -c 'DATABASE_URL="$MIGRATION_DATABASE_URL" node server/dist/src/scripts/migrate.js'`, with `MIGRATION_DATABASE_URL` set to the owner role. The app's `DATABASE_URL` then uses the runtime role. Healthcheck: `/api/health/db` (timeout 30 s).
 3. 🔒 A volume mounted at **`/data`**, with Railway volume backups DAILY + WEEKLY (as declared in `railway.ts`).
 4. Generate the public domain, then set `APP_ORIGINS` to that exact `https://` origin.
 
@@ -107,7 +109,7 @@ means new CI on the new SHA, and the gates that the change affects must be run a
 | Sessions and security (defaults are fine) | `SESSION_IDLE_MINUTES`, `SESSION_ABSOLUTE_HOURS`, `LOGIN_RATE_LIMIT_MAX`, `LOGIN_RATE_LIMIT_WINDOW_MINUTES`, `ACCOUNT_LOCKOUT_THRESHOLD`, `ACCOUNT_LOCKOUT_MINUTES` |
 | First manager | `FLEETORA_MANAGER_EMAIL`, `FLEETORA_MANAGER_NAME`, `FLEETORA_MANAGER_PASSWORD` (secret; remove after the first login) |
 | OCR | `FLEETORA_OCR_ENABLED=false` (no external OCR without a privacy review, per `CLAUDE.md`) |
-| App backups (company host / off-site) | `BACKUP_DIR`, `BACKUP_PASSPHRASE` (secret, ≥ 12 characters, password manager), `OFFSITE_KIND` (`s3` or `dir`), `OFFSITE_REQUIRED`, and for `s3`: `OFFSITE_S3_ENDPOINT`, `OFFSITE_S3_REGION`, `OFFSITE_S3_BUCKET`, `OFFSITE_S3_PREFIX`, `OFFSITE_S3_FORCE_PATH_STYLE`, `OFFSITE_S3_ACCESS_KEY_ID`, `OFFSITE_S3_SECRET_ACCESS_KEY` (secret) |
+| App backups (company host / off-site) | `BACKUP_DIR`, `BACKUP_PASSPHRASE` (secret, ≥ 12 characters, password manager), `OFFSITE_KIND` (`s3` or `dir`), `BACKUP_OFFSITE_REQUIRED=true` (corrected 2026-11-26: the variable is `BACKUP_OFFSITE_REQUIRED`), `BACKUP_KEEP_LOCAL=false` (required on Railway: the backup refuses a `BACKUP_DIR` on the same disk as `STORAGE_DIR` unless the local copy is removed after a verified off-site copy), and for `s3`: `OFFSITE_S3_ENDPOINT`, `OFFSITE_S3_REGION`, `OFFSITE_S3_BUCKET`, `OFFSITE_S3_PREFIX`, `OFFSITE_S3_FORCE_PATH_STYLE`, `OFFSITE_S3_ACCESS_KEY_ID`, `OFFSITE_S3_SECRET_ACCESS_KEY` (secret) |
 
 Do **not** set `FLEETORA_DEMO_DATABASE` / `FLEETORA_DEMO_SEED` in Staging or production (demo seed only).
 

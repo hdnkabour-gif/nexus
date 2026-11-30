@@ -1,0 +1,31 @@
+{
+ "rehearsal": "pneu-pre-activation-5dae30e",
+ "date": "2026-11-26T00:33Z/00:40Z",
+ "image": "local/pneu-rc:5dae30e (revision label 5dae30e194865310985105e11487784adc25d530)",
+ "isolation": "throwaway postgres:18 on 127.0.0.1 only; candidate container on host network only to reach the sandbox HTTPS proxy; sandbox CA trusted at container start only (image unchanged); all copies destroyed after the run",
+ "secrets": "R2 keys and archive password read from Railway variables into a 0600 file, never printed, shredded after the run",
+ "ok": true,
+ "assertions": [
+  {"check": "old environment R2 bucket reachable through the candidate (backup:list)", "actual": "reachable, healthy, 9 archives, newest 2026-11-25 02:00 UTC, 543 KB", "pass": true},
+  {"check": "old archive is encrypted (AES-256, zip method 259) and unreadable without the password", "actual": "db dump encrypted; read without password refused", "pass": true},
+  {"check": "old archive 2026-11-25-02-00-00 restored into a NEW isolated database (never --replace-current)", "actual": "exit 0; 81 tables; last migration 2026_11_13_235900; live data untouched", "pass": true},
+  {"check": "old archive file content", "actual": "public/ contained only lost+found: no uploaded file on the old volume at 2026-11-25 02:00", "pass": true, "note": "the ~83 MB reported for the old volume is therefore not uploaded files (observation)"},
+  {"check": "finding: restore target must have the role named in the dump owner (postgres)", "actual": "first attempt refused cleanly with 'role postgres does not exist'; succeeded once the role existed", "pass": true},
+  {"check": "candidate encrypted backup written to REAL R2 (bucket mouhim, separate prefix drill-20261126/)", "actual": "Backup completed; 1 archive 40 KB listed", "pass": true},
+  {"check": "same archive restored FROM R2 into a new database: every table identical (count + md5)", "actual": "75/75 tables identical, 548 rows", "pass": true},
+  {"check": "private receipt restored with the same SHA-256", "actual": "8bd552fb...47d6 identical, location private", "pass": true},
+  {"check": "stock ledger consistent after restore", "actual": "stock:verify OK", "pass": true},
+  {"check": "migrations run only by the owner role (pneu_owner)", "actual": "exit 0", "pass": true},
+  {"check": "runtime role (pneu_app, DML only) runs the entrypoint steps, synthetic activity and a database backup", "actual": "migrate no-op, seed, owner, secure-receipts safe=yes, populate, backup:run all exit 0; audit numbering PASS, documents PASS", "pass": true},
+  {"check": "runtime role refused: CREATE/DROP/ALTER/TRUNCATE, DELETE activity_log, connect to another database, CREATE DATABASE", "actual": "all refused; attributes super/createdb/createrole/bypassrls all false", "pass": true},
+  {"check": "backup role (pneu_backup): SELECT + pg_dump allowed, INSERT refused", "actual": "as expected", "pass": true},
+  {"check": "schedule registered in the candidate", "actual": "backup:run 02:00 daily, backup:monitor 08:00 daily (Africa/Casablanca)", "pass": true},
+  {"check": "forced R2 failure (wrong key) is a failure, not a silent success", "actual": "exit 1; R2 403 SignatureDoesNotMatch; owners' in-app alert created; failure e-mail generated (subject 'Échec de la sauvegarde ...', to BACKUP_NOTIFY_EMAIL)", "pass": true}
+ ],
+ "left_in_place": "1 synthetic drill archive under prefix drill-20261126/ in bucket mouhim (new object, nothing existing touched or deleted)",
+ "not_verified": [
+  "real e-mail delivery: the old environment has MAIL_MAILER only (no SMTP host, no BACKUP_NOTIFY_EMAIL)",
+  "the new bucket mouhim-client-backups with its own scoped key (the new services' variables are only staged)",
+  "a backup taken immediately before cutover (newest is 2026-11-25 02:00 UTC)"
+ ]
+}
