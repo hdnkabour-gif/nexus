@@ -14,7 +14,8 @@ make_env
 # be sent. GATE_MAIL=log keeps the former configuration.
 if [ "${GATE_MAIL:-brevo}" = brevo ]; then
   sed -i 's/^MAIL_MAILER=log$/MAIL_MAILER=brevo/' "$WORK/app.env"
-  printf 'BREVO_API_KEY=synthetic-%s\nMAIL_FROM_ADDRESS=alertes@pneu-mouhim.ma\nBACKUP_NOTIFY_EMAIL=proprietaire@pneu-mouhim.ma\n' "$(openssl rand -hex 16)" >> "$WORK/app.env"
+  # Same address as sender and backup recipient, set explicitly: the owner's CLIENT shape (synthetic address).
+  printf 'BREVO_API_KEY=synthetic-%s\nMAIL_FROM_ADDRESS=alertes@pneu-mouhim.ma\nBACKUP_NOTIFY_EMAIL=alertes@pneu-mouhim.ma\n' "$(openssl rand -hex 16)" >> "$WORK/app.env"
 fi
 fresh_db
 start_app "$IMG"
@@ -43,7 +44,14 @@ if grep -q 'Invoice numbering approval:' "$WORK/audit.out"; then
   assert_eq "private documents storage reported PASS" "$(grep -c 'Private documents storage: PASS' "$WORK/audit2.out")" "1"
   if grep -q 'Backup alert e-mail:' "$WORK/audit2.out"; then
     assert_eq "backup alert e-mail reported PASS (Brevo HTTPS shape, synthetic key)" "$(grep -c 'Backup alert e-mail: PASS' "$WORK/audit2.out")" "1"
-    assert_eq "the synthetic Brevo key is never printed by the audit" "$(grep -c 'synthetic-' "$WORK/audit.out" "$WORK/audit2.out" | awk -F: '{s+=$2} END {print s}')" "0"
+    # Configuration cache (review of f5713f3): the image caches its configuration at boot, so the decision
+    # must come from the cached values. Re-cache without, then with, BACKUP_NOTIFY_EMAIL.
+    assert_eq "configuration is cached in the running web container" "$(docker exec "$WEB" sh -c 'test -f bootstrap/cache/config.php && echo cached')" "cached"
+    MISS=0; docker exec "$WEB" sh -c 'BACKUP_NOTIFY_EMAIL= php artisan config:cache >/dev/null && php artisan app:go-live-audit --strict' > "$WORK/audit3.out" 2>&1 || MISS=$?
+    assert_eq "re-cached without BACKUP_NOTIFY_EMAIL: strict audit refuses and names it" "$([ "$MISS" -ne 0 ] && grep -c 'BACKUP_NOTIFY_EMAIL is not set' "$WORK/audit3.out")" "1"
+    BACK=0; docker exec "$WEB" sh -c 'php artisan config:cache >/dev/null && php artisan app:go-live-audit --strict' > "$WORK/audit4.out" 2>&1 || BACK=$?
+    assert_eq "re-cached with BACKUP_NOTIFY_EMAIL equal to the sender: strict audit passes" "$BACK" "0"
+    assert_eq "the synthetic Brevo key is never printed by the audit" "$(cat "$WORK"/audit*.out | grep -c 'synthetic-' || true)" "0"
   fi
 else
   assert_eq "go-live audit --strict passes on a fresh install" "$AUDIT" "0"
