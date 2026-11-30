@@ -32,6 +32,29 @@ Verdict: **NO-GO (operational) for both, with no code blocker left.** The Rent C
 | 5 | Railway CLIENT changes | Prepared, not applied (`RAILWAY-CLIENT-CHANGES-AND-RUN-ORDER.md`). The staged Rent-Client-App still has **preDeploy migrate**, the wrong variable `OFFSITE_REQUIRED`, and source `4e953c7`; PNEU-Client-Web has no SMTP variables. Exact changes and new migration job services are listed. |
 | 6 | Run order (R2, SMTP, clean start-up) | Same document, section C. |
 
+## Old-data archive (blocker 6): owner runbook prepared, NOT executed
+- **Why owner-run:**
+  - `railway ssh` needs an SSH key on the owner's own Railway account;
+  - there is no secure way to type secrets into the agent's shell.
+
+  The owner chose "I run it, you guide" (NEXUS #25).
+- **[`archive/RUNBOOK.md`](archive/RUNBOOK.md)** gives exact commands for 🟦 PowerShell, 🟩 the SSH shell inside the old service and 🟧 WSL, plus the IDs of every target, the stop conditions, and who does what.
+- **[`archive/old-env-archive.sh`](archive/old-env-archive.sh)** runs inside the old service:
+  - refuses any service but the exact old target;
+  - takes a read-only inventory;
+  - runs the app's own `backup.js` (staging in `/tmp`, because OCR TEST has `STORAGE_DIR=/data`);
+  - makes a raw AES-256-GCM copy of the whole volume;
+  - probes the write key's scope;
+  - compares before and after, so a window with writes is refused.
+- **[`archive/verify-archive.sh`](archive/verify-archive.sh)** runs in WSL:
+  - downloads every object and checks its SHA-256;
+  - runs `verify-backup`, then `restore-backup` into a throwaway postgres:18 with no published port;
+  - decrypts the volume copy and compares its tree;
+  - requires a wrong passphrase to be refused and the read key to be unable to write;
+  - compares with the source inventory.
+- **Rehearsal 17/17** (`archive/results/`): synthetic data, with tools built at `781ab81` by the script's own build steps. That build caught a real bug: a failed `apt` inside a `&&` chain had passed silently; it is fixed.
+- **Not proven yet:** the run on Railway and real R2 (including the real key scopes). That is the owner's step.
+
 ## Targeted fix (RELEASE-REVIEW-20261130-03), rent-car-app #42 at `7e95806`
 - **Defect fixed:** a local-OK backup whose **R2 copy failed** (`ok=true`, `offsite_ok=false`, exit 3) counted as the day's success and stopped retries. With a required off-site copy, success = `ok AND encrypted AND offsite_ok IS TRUE`; local-only mode is unchanged apart from the encryption requirement.
 - **Inside the lock:** the full decision (success, attempt count, retry delay) is re-evaluated.

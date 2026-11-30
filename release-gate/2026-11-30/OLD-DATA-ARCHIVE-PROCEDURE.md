@@ -4,6 +4,17 @@
 deleted. No public TCP proxy, and PostgreSQL is never exposed to the internet. No secret goes in a command
 line, shell history, file or ticket.
 
+> **Executable form: [`archive/RUNBOOK.md`](archive/RUNBOOK.md)** (scripts pinned at `fe2e13f`, rehearsed 17/17).
+> It **supersedes steps 1–3 below**. Differences found while preparing it:
+> - **Staging moves to `/tmp`.** In OCR TEST, `STORAGE_DIR=/data`, so the `/data/archive-staging` below would be *inside* `STORAGE_DIR`, and the app refuses that. With `/tmp`, nothing is written on either old volume.
+> - **`BACKUP_OFFSITE_REQUIRED` does not exist in the old builds.** There, an upload failure is exit 3, and the staging copy is kept.
+> - **The app backup holds only files registered in `stored_files`.** A raw encrypted copy of the **whole** volume is added.
+> - **The script refuses any service but the exact old target** (by Railway service and environment IDs).
+> - **Quietness is proven** by a before/after inventory: only the app's own `backup_runs` row may change.
+> - **Every run gets its own prefix**, `<label>/<UTC stamp>/`.
+> - **Other databases on the server are listed.** `pg_dump` takes only the app database.
+> - **Step 1 (Railway volume backups) is not used.** It may cost money, and the owner excluded paid resources.
+
 *Revised after RELEASE-REVIEW-20261130-02:*
 - `BACKUP_KEEP_LOCAL=false`;
 - a dedicated archive bucket and key;
@@ -27,10 +38,10 @@ line, shell history, file or ticket.
 - **Disk:** an archive is staged temporarily on `/data` before upload and removed after verification. Free space needed ≥ database size (compressed dump) + `/data` size: about 300 MB (old demo) and 220 MB (OCR TEST). Check with `df -h /data` in step 2.
 - **Maintenance window:** no business writes while the archive is taken, so the database and the files are consistent. Tell the users; for a demo, simply do not use it during the window.
 
-## Step 1: crash-consistent safety copy (dashboard) 🔒
+## Step 1: crash-consistent safety copy (dashboard) 🔒: NOT USED (possible cost; see the runbook)
 For each of the 4 volumes: service → Volumes → Backups → **Create backup**. This depends on the plan and may cost money (separate approval). It is a fallback only: the database and the files are captured at different instants.
 
-## Step 2: application-consistent archive inside the running service (no public proxy) 🔒
+## Step 2: application-consistent archive inside the running service (no public proxy) 🔒: SUPERSEDED by the runbook, steps 3–5 (the command below would be refused in OCR TEST)
 1. `railway ssh --project <project> --environment <env> --service <rent-car-app | fleetora-ocr-app>`.
 2. `df -h /data`. Record the source inventory: `node server/dist/src/scripts/files-report.js` (counts and size; no content).
 3. Enter the secrets **without echo**, so they stay out of history:
@@ -45,7 +56,7 @@ For each of the 4 volumes: service → Volumes → Backups → **Create backup**
    Expected: `Off-site copy verified (s3): N objects`, then `Local staging copy removed`, then `Verified locally and off-site.` The local staging copy is removed **only after** the off-site copy is verified.
 5. `unset BACKUP_PASSPHRASE OFFSITE_S3_ACCESS_KEY_ID OFFSITE_S3_SECRET_ACCESS_KEY` and exit. Record: the folder name, the counts, the object count, and the step 2 inventory.
 
-## Step 3: isolated restore of the DOWNLOADED copy (no access to the live environments)
+## Step 3: isolated restore of the DOWNLOADED copy (no access to the live environments): see the runbook, step 6 (`verify-archive.sh`)
 On a throwaway machine, with the **read-only** archive key:
 - download every object under the prefix (`release-gate/2026-11-30/rent-car/download-offsite.py`);
 - run `verify-backup <folder>`;

@@ -1,0 +1,128 @@
+{
+ "taken_at": "2026-11-30T17:28:25+00:00",
+ "method": "read-only Railway GraphQL; variable VALUES never read into this file (names hashed)",
+ "environments": {
+  "old-demo": {
+   "project_id": "8cb69dd8-2bca-41d6-9760-2a5fda1d8de8",
+   "environment_id": "50ee0d5b-fd0c-4f9b-a209-d083b9e1c9d4",
+   "environment": "production",
+   "services": [
+    {
+     "service": "Postgres",
+     "service_id": "217873f1-929e-4cf5-8228-0edba0dd921b",
+     "start": null,
+     "pre_deploy": null,
+     "healthcheck": null,
+     "latest_deployment": {
+      "id": "c6d343d1-d5af-406e-9cea-1f9cb4d9c98e",
+      "status": "SUCCESS",
+      "created_at": "2026-11-02T06:26:51.662Z",
+      "commit": null
+     },
+     "variable_names_count": 24,
+     "variable_names_sha256": "6437a514b025f4a629a6411a8c396c1d41274452993c7c5dbdb5407c130542fa"
+    },
+    {
+     "service": "rent-car-app",
+     "service_id": "b9f4e6a5-cd80-4707-9efd-47f809894f9f",
+     "start": "npm run start -w server",
+     "pre_deploy": null,
+     "healthcheck": "/api/health/db",
+     "latest_deployment": {
+      "id": "9605b7b8-572a-4504-9236-9cf31cb9b519",
+      "status": "SUCCESS",
+      "created_at": "2026-11-20T01:29:01.574Z",
+      "commit": "781ab81"
+     },
+     "variable_names_count": 30,
+     "variable_names_sha256": "81ad3a433531802eb3b80466685a6e427da1d72a07920802f9aeb3d1874a85c3"
+    }
+   ],
+   "volumes": [
+    {
+     "volume": "postgres-volume",
+     "volume_id": "5784fc7e-2311-4130-bf18-3c69ffa6903f",
+     "mount": "/var/lib/postgresql/data",
+     "size_mb": 187.8,
+     "service_id": "217873f1-929e-4cf5-8228-0edba0dd921b"
+    },
+    {
+     "volume": "rent-car-app-volume",
+     "volume_id": "a2dc8c83-e4d1-4e27-941a-3cf77b89538c",
+     "mount": "/data",
+     "size_mb": 87.4,
+     "service_id": "b9f4e6a5-cd80-4707-9efd-47f809894f9f"
+    }
+   ],
+   "railway_volume_backups": {
+    "postgres-volume": 0,
+    "rent-car-app-volume": 0
+   },
+   "staged_changes": {
+    "id": "fdbf3015-c598-4ac5-928c-803f2c449dc9",
+    "status": "STAGED"
+   }
+  },
+  "ocr-test": {
+   "project_id": "5985f4ff-7d6d-4c7b-954a-d773d166ae50",
+   "environment_id": "e1eff892-e265-46b2-8f96-061373cddc46",
+   "environment": "staging",
+   "services": [
+    {
+     "service": "Postgres",
+     "service_id": "a9c5d4b2-e5be-4572-b72d-cd4bc361aba9",
+     "start": null,
+     "pre_deploy": null,
+     "healthcheck": null,
+     "latest_deployment": {
+      "id": "4e593f5a-4fa3-4a50-975b-2c10ca0ee4bc",
+      "status": "SUCCESS",
+      "created_at": "2026-11-13T17:14:30.330Z",
+      "commit": null
+     },
+     "variable_names_count": 24,
+     "variable_names_sha256": "1da462c37215c420740fb8a39fd096c69975dfe7c321b87e3b1766123b2d52a8"
+    },
+    {
+     "service": "fleetora-ocr-app",
+     "service_id": "f987df3a-973b-4f0a-b8ca-40fdc84f4018",
+     "start": "npm run start -w server",
+     "pre_deploy": [],
+     "healthcheck": "/api/health/db",
+     "latest_deployment": {
+      "id": "cff44c62-c0e8-4f69-9484-694909bba936",
+      "status": "SUCCESS",
+      "created_at": "2026-11-19T14:09:10.994Z",
+      "commit": "3a2b28b"
+     },
+     "variable_names_count": 32,
+     "variable_names_sha256": "24a28a82493ba6411cd1c10f2bc7d266427184ac37a344ef680db072e0c3bafe"
+    }
+   ],
+   "volumes": [
+    {
+     "volume": "postgres-volume",
+     "volume_id": "127533f0-5c5d-420d-80dd-34fc7e30ba01",
+     "mount": "/var/lib/postgresql/data",
+     "size_mb": 168.8,
+     "service_id": "a9c5d4b2-e5be-4572-b72d-cd4bc361aba9"
+    },
+    {
+     "volume": "fleetora-staging-uploads",
+     "volume_id": "b78e2d01-1420-401a-954e-8682e2bc113f",
+     "mount": "/data",
+     "size_mb": 32.4,
+     "service_id": "f987df3a-973b-4f0a-b8ca-40fdc84f4018"
+    }
+   ],
+   "railway_volume_backups": {
+    "postgres-volume": 0,
+    "fleetora-staging-uploads": 0
+   },
+   "staged_changes": {
+    "id": "<empty>",
+    "status": "STAGED"
+   }
+  }
+ }
+}

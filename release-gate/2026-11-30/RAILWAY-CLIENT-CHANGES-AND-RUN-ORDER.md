@@ -48,7 +48,7 @@ Changes to make 🔒:
 3. **Database roles:** `pneu_owner` (owner) and `pneu_app` (runtime), with default privileges granted by `pneu_owner` as in `pneu/roles-boot-pg18.sh`.
 
 ## C. Run order (each step only after the previous one passes) 🔒 = owner
-1. 🔒 Archive the old Rent Car demo and OCR TEST data (`OLD-DATA-ARCHIVE-PROCEDURE.md`, steps 0–3). **Nothing changes in the old environments before this passes.**
+1. 🔒 Archive the old Rent Car demo and OCR TEST data: **`archive/RUNBOOK.md`** (owner-run; scripts pinned at `fe2e13f`), which supersedes `OLD-DATA-ARCHIVE-PROCEDURE.md` steps 1–3. **Nothing changes in the old environments before this passes.**
 2. Review #42; then 🔒 merge it into the Rent Car release candidate (not `main`), and run CI on the merged SHA.
 3. 🔒 Activate the client buckets' scoped keys: `mouhim-client-backups` and `fleetora-client-backups`.
 4. **R2 tests with those keys:**
