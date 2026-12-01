@@ -1,0 +1,49 @@
+{
+ "rehearsal": "r2-roundtrip-brevo safety delta (PR #36 a2d85be), synthetic",
+ "image": "local/pneu-rc:2437cc2",
+ "ok": true,
+ "assertions": [
+  {
+   "check": "control: Docker's client config injects proxy variables into a plain container",
+   "actual": "8",
+   "expected": "8",
+   "pass": true
+  },
+  {
+   "check": "full mock run under injected proxies + polluted caller environment: exit 0",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "full mock run: every check PASS",
+   "actual": "39/39",
+   "expected": "39/39",
+   "pass": true
+  },
+  {
+   "check": "full mock run: no proxy variable visible in the containers despite the injection",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "full mock run: closed-port guard passed before the mail tests",
+   "actual": "0/1",
+   "expected": "0/1",
+   "pass": true
+  },
+  {
+   "check": "port 9 occupied: refused, before any mail test, nothing left",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "leaked proxy detected: hard gate refuses before database initialization; no migrate run; nothing left",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  }
+ ]
+}
