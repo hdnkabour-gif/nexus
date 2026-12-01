@@ -22,7 +22,7 @@ export async function collectGitHubRepo({repository,token,fetchImpl=fetch,timeou
   const resp=await fetchImpl('https://api.github.com/repos/'+path,{
     method:'GET',
     headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'},
-    signal:timeoutSignal(timeoutMs)
+    redirect:'error',signal:timeoutSignal(timeoutMs)
   });
   if(!resp || !resp.ok) throw new Error('github_request_failed_'+(Number.isInteger(resp?.status)?resp.status:'unknown'));
   const raw=await resp.json();
@@ -48,7 +48,7 @@ export async function collectRailwayProject({projectId,token,fetchImpl=fetch,tim
     method:'POST',
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
     body:JSON.stringify({query,variables:{id:projectId}}),
-    signal:timeoutSignal(timeoutMs)
+    redirect:'error',signal:timeoutSignal(timeoutMs)
   });
   if(!resp || !resp.ok) throw new Error('railway_request_failed_'+(Number.isInteger(resp?.status)?resp.status:'unknown'));
   const raw=await resp.json();
