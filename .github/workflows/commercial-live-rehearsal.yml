@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: commercial-live-provider-20261201
+  group: ${{ github.event.action == 'synchronize' && 'commercial-live-provider-config-20261201' || 'commercial-live-provider-20261201' }}
   cancel-in-progress: false
 jobs:
   preflight:
@@ -35,7 +35,7 @@ jobs:
           bash -n "$RUNNER_TEMP/nexus/release-gate/2026-11-30/rent-car/prod-pg18.sh"
           echo "Cloud runner preflight passed; no provider contacted."
   pneu:
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action == 'labeled' && github.event.label.name == 'live-pneu-20261201' && github.actor == 'hdnkabour-gif' && github.run_attempt == 1 }}
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action == 'labeled' && (github.event.label.name == 'live-pneu-20261201' || github.event.label.name == 'live-pneu-20261201-format-retry1') && github.actor == 'hdnkabour-gif' && github.run_attempt == 1 }}
     runs-on: ubuntu-24.04
     environment: commercial-live-drill
     timeout-minutes: 45
@@ -75,23 +75,49 @@ jobs:
               if kind == 'pneu' else
               'OFFSITE_S3_ENDPOINT OFFSITE_S3_BUCKET OFFSITE_S3_ACCESS_KEY_ID OFFSITE_S3_SECRET_ACCESS_KEY OFFSITE_S3_REGION'
           ).split()
-          def refuse():
+          errors = []
+          values = {}
+          raw = os.environ.get('PROVIDER_ENV', '')
+          for n, line in enumerate(raw.splitlines(), 1):
+              if not line.strip(): continue
+              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
+              if not m:
+                  errors.append(f'line {n}: expected NAME=value (no value printed)')
+                  continue
+              k, v = m.groups()
+              if k not in required:
+                  errors.append(f'line {n}: unexpected variable (name and value withheld)')
+                  continue
+              if k in values:
+                  errors.append(f'{k}: duplicate')
+                  continue
+              if v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
+                  errors.append(f'{k}: placeholder not replaced')
+              values[k] = v
+          for k in required:
+              if not values.get(k): errors.append(f'{k}: missing or empty')
+          expected = (
+              {'BACKUP_S3_ENDPOINT': endpoint, 'BACKUP_S3_BUCKET': 'mouhim-client-backups', 'BACKUP_S3_REGION': 'auto', 'BACKUP_S3_PATH_STYLE': 'true', 'MAIL_MAILER': 'brevo'}
+              if kind == 'pneu' else
+              {'OFFSITE_S3_ENDPOINT': endpoint, 'OFFSITE_S3_BUCKET': 'fleetora-client-backups', 'OFFSITE_S3_REGION': 'auto'}
+          )
+          for k, v in expected.items():
+              if k in values and values[k] != v: errors.append(f'{k}: does not match the approved setting')
+          if kind == 'pneu':
+              if 'BREVO_API_KEY' in values and not values['BREVO_API_KEY'].startswith('xkeysib-'):
+                  errors.append('BREVO_API_KEY: expected standard REST key format')
+              if not os.environ.get('OWNER_DRILL_MAILBOX'):
+                  errors.append('DRILL_OWNER_MAILBOX: missing or empty')
+              elif values.get('BACKUP_NOTIFY_EMAIL') != os.environ['OWNER_DRILL_MAILBOX']:
+                  errors.append('BACKUP_NOTIFY_EMAIL: differs from DRILL_OWNER_MAILBOX')
+          if errors:
+              for error in errors: print(f'{kind}: {error}')
               print('REFUSED: protected environment secret missing or invalid; no provider contacted.')
               sys.exit(2)
-          raw = os.environ.get('PROVIDER_ENV', '')
-          values = {}
-          for line in raw.splitlines():
-              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
-              if not m: refuse()
-              k, v = m.groups()
-              if k not in required or k in values or v != v.strip() or any(ord(c) < 32 for c in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")): refuse()
-              values[k] = v
-          if set(values) != set(required): refuse()
-          if kind == 'pneu':
-              if (values['BACKUP_S3_ENDPOINT'] != endpoint or values['BACKUP_S3_BUCKET'] != 'mouhim-client-backups' or values['BACKUP_S3_REGION'] != 'auto' or values['BACKUP_S3_PATH_STYLE'] != 'true' or values['MAIL_MAILER'] != 'brevo' or not values['BREVO_API_KEY'].startswith('xkeysib-') or not os.environ.get('OWNER_DRILL_MAILBOX') or values['BACKUP_NOTIFY_EMAIL'] != os.environ['OWNER_DRILL_MAILBOX']): refuse()
-              values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
-          else:
-              if values['OFFSITE_S3_ENDPOINT'] != endpoint or values['OFFSITE_S3_BUCKET'] != 'fleetora-client-backups' or values['OFFSITE_S3_REGION'] != 'auto': refuse()
+          if kind == 'pneu': values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
+          print(f'{kind}: protected configuration valid (format only; no provider contacted)')
           for value in values.values():
               print('::add-mask::' + value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
           with open(sys.argv[1], 'x', encoding='utf-8') as f:
@@ -180,23 +206,49 @@ jobs:
               if kind == 'pneu' else
               'OFFSITE_S3_ENDPOINT OFFSITE_S3_BUCKET OFFSITE_S3_ACCESS_KEY_ID OFFSITE_S3_SECRET_ACCESS_KEY OFFSITE_S3_REGION'
           ).split()
-          def refuse():
+          errors = []
+          values = {}
+          raw = os.environ.get('PROVIDER_ENV', '')
+          for n, line in enumerate(raw.splitlines(), 1):
+              if not line.strip(): continue
+              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
+              if not m:
+                  errors.append(f'line {n}: expected NAME=value (no value printed)')
+                  continue
+              k, v = m.groups()
+              if k not in required:
+                  errors.append(f'line {n}: unexpected variable (name and value withheld)')
+                  continue
+              if k in values:
+                  errors.append(f'{k}: duplicate')
+                  continue
+              if v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
+                  errors.append(f'{k}: placeholder not replaced')
+              values[k] = v
+          for k in required:
+              if not values.get(k): errors.append(f'{k}: missing or empty')
+          expected = (
+              {'BACKUP_S3_ENDPOINT': endpoint, 'BACKUP_S3_BUCKET': 'mouhim-client-backups', 'BACKUP_S3_REGION': 'auto', 'BACKUP_S3_PATH_STYLE': 'true', 'MAIL_MAILER': 'brevo'}
+              if kind == 'pneu' else
+              {'OFFSITE_S3_ENDPOINT': endpoint, 'OFFSITE_S3_BUCKET': 'fleetora-client-backups', 'OFFSITE_S3_REGION': 'auto'}
+          )
+          for k, v in expected.items():
+              if k in values and values[k] != v: errors.append(f'{k}: does not match the approved setting')
+          if kind == 'pneu':
+              if 'BREVO_API_KEY' in values and not values['BREVO_API_KEY'].startswith('xkeysib-'):
+                  errors.append('BREVO_API_KEY: expected standard REST key format')
+              if not os.environ.get('OWNER_DRILL_MAILBOX'):
+                  errors.append('DRILL_OWNER_MAILBOX: missing or empty')
+              elif values.get('BACKUP_NOTIFY_EMAIL') != os.environ['OWNER_DRILL_MAILBOX']:
+                  errors.append('BACKUP_NOTIFY_EMAIL: differs from DRILL_OWNER_MAILBOX')
+          if errors:
+              for error in errors: print(f'{kind}: {error}')
               print('REFUSED: protected environment secret missing or invalid; no provider contacted.')
               sys.exit(2)
-          raw = os.environ.get('PROVIDER_ENV', '')
-          values = {}
-          for line in raw.splitlines():
-              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
-              if not m: refuse()
-              k, v = m.groups()
-              if k not in required or k in values or v != v.strip() or any(ord(c) < 32 for c in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")): refuse()
-              values[k] = v
-          if set(values) != set(required): refuse()
-          if kind == 'pneu':
-              if (values['BACKUP_S3_ENDPOINT'] != endpoint or values['BACKUP_S3_BUCKET'] != 'mouhim-client-backups' or values['BACKUP_S3_REGION'] != 'auto' or values['BACKUP_S3_PATH_STYLE'] != 'true' or values['MAIL_MAILER'] != 'brevo' or not values['BREVO_API_KEY'].startswith('xkeysib-') or not os.environ.get('OWNER_DRILL_MAILBOX') or values['BACKUP_NOTIFY_EMAIL'] != os.environ['OWNER_DRILL_MAILBOX']): refuse()
-              values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
-          else:
-              if values['OFFSITE_S3_ENDPOINT'] != endpoint or values['OFFSITE_S3_BUCKET'] != 'fleetora-client-backups' or values['OFFSITE_S3_REGION'] != 'auto': refuse()
+          if kind == 'pneu': values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
+          print(f'{kind}: protected configuration valid (format only; no provider contacted)')
           for value in values.values():
               print('::add-mask::' + value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
           with open(sys.argv[1], 'x', encoding='utf-8') as f:
@@ -228,4 +280,132 @@ jobs:
                   sys.exit('Missing valid receipt correlation token; inspect mailbox/provider before any retry.')
               print('Correlation token: ' + token)
           if rc or not ok: sys.exit(1)
+          PY
+  validate-config:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action == 'synchronize' && github.actor == 'hdnkabour-gif' }}
+    runs-on: ubuntu-24.04
+    environment: commercial-live-drill
+    timeout-minutes: 5
+    steps:
+      - name: Validate PNEU secret format only
+        shell: bash
+        env:
+          PROVIDER_ENV: ${{ secrets.PNEU_DRILL_ENV }}
+          OWNER_DRILL_MAILBOX: ${{ secrets.DRILL_OWNER_MAILBOX }}
+          DRILL_KIND: pneu
+        run: |
+          set +x
+          python3 - <<'PY'
+          import os, re, secrets, sys
+          kind = os.environ['DRILL_KIND']
+          endpoint = 'https://5454d0860025fd1cef09dd6e5456a634.r2.cloudflarestorage.com'
+          required = (
+              'BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_KEY BACKUP_S3_SECRET BACKUP_S3_PATH_STYLE MAIL_MAILER BREVO_API_KEY MAIL_FROM_ADDRESS MAIL_FROM_NAME BACKUP_NOTIFY_EMAIL'
+              if kind == 'pneu' else
+              'OFFSITE_S3_ENDPOINT OFFSITE_S3_BUCKET OFFSITE_S3_ACCESS_KEY_ID OFFSITE_S3_SECRET_ACCESS_KEY OFFSITE_S3_REGION'
+          ).split()
+          errors = []
+          values = {}
+          raw = os.environ.get('PROVIDER_ENV', '')
+          for n, line in enumerate(raw.splitlines(), 1):
+              if not line.strip(): continue
+              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
+              if not m:
+                  errors.append(f'line {n}: expected NAME=value (no value printed)')
+                  continue
+              k, v = m.groups()
+              if k not in required:
+                  errors.append(f'line {n}: unexpected variable (name and value withheld)')
+                  continue
+              if k in values:
+                  errors.append(f'{k}: duplicate')
+                  continue
+              if v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
+                  errors.append(f'{k}: placeholder not replaced')
+              values[k] = v
+          for k in required:
+              if not values.get(k): errors.append(f'{k}: missing or empty')
+          expected = (
+              {'BACKUP_S3_ENDPOINT': endpoint, 'BACKUP_S3_BUCKET': 'mouhim-client-backups', 'BACKUP_S3_REGION': 'auto', 'BACKUP_S3_PATH_STYLE': 'true', 'MAIL_MAILER': 'brevo'}
+              if kind == 'pneu' else
+              {'OFFSITE_S3_ENDPOINT': endpoint, 'OFFSITE_S3_BUCKET': 'fleetora-client-backups', 'OFFSITE_S3_REGION': 'auto'}
+          )
+          for k, v in expected.items():
+              if k in values and values[k] != v: errors.append(f'{k}: does not match the approved setting')
+          if kind == 'pneu':
+              if 'BREVO_API_KEY' in values and not values['BREVO_API_KEY'].startswith('xkeysib-'):
+                  errors.append('BREVO_API_KEY: expected standard REST key format')
+              if not os.environ.get('OWNER_DRILL_MAILBOX'):
+                  errors.append('DRILL_OWNER_MAILBOX: missing or empty')
+              elif values.get('BACKUP_NOTIFY_EMAIL') != os.environ['OWNER_DRILL_MAILBOX']:
+                  errors.append('BACKUP_NOTIFY_EMAIL: differs from DRILL_OWNER_MAILBOX')
+          if errors:
+              for error in errors: print(f'{kind}: {error}')
+              print('REFUSED: protected environment secret missing or invalid; no provider contacted.')
+              sys.exit(2)
+          if kind == 'pneu': values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
+          print(f'{kind}: protected configuration valid (format only; no provider contacted)')
+          PY
+      - name: Validate Rent secret format only
+        if: always()
+        shell: bash
+        env:
+          PROVIDER_ENV: ${{ secrets.RENT_DRILL_ENV }}
+          DRILL_KIND: rent
+        run: |
+          set +x
+          python3 - <<'PY'
+          import os, re, secrets, sys
+          kind = os.environ['DRILL_KIND']
+          endpoint = 'https://5454d0860025fd1cef09dd6e5456a634.r2.cloudflarestorage.com'
+          required = (
+              'BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_KEY BACKUP_S3_SECRET BACKUP_S3_PATH_STYLE MAIL_MAILER BREVO_API_KEY MAIL_FROM_ADDRESS MAIL_FROM_NAME BACKUP_NOTIFY_EMAIL'
+              if kind == 'pneu' else
+              'OFFSITE_S3_ENDPOINT OFFSITE_S3_BUCKET OFFSITE_S3_ACCESS_KEY_ID OFFSITE_S3_SECRET_ACCESS_KEY OFFSITE_S3_REGION'
+          ).split()
+          errors = []
+          values = {}
+          raw = os.environ.get('PROVIDER_ENV', '')
+          for n, line in enumerate(raw.splitlines(), 1):
+              if not line.strip(): continue
+              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
+              if not m:
+                  errors.append(f'line {n}: expected NAME=value (no value printed)')
+                  continue
+              k, v = m.groups()
+              if k not in required:
+                  errors.append(f'line {n}: unexpected variable (name and value withheld)')
+                  continue
+              if k in values:
+                  errors.append(f'{k}: duplicate')
+                  continue
+              if v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
+                  errors.append(f'{k}: placeholder not replaced')
+              values[k] = v
+          for k in required:
+              if not values.get(k): errors.append(f'{k}: missing or empty')
+          expected = (
+              {'BACKUP_S3_ENDPOINT': endpoint, 'BACKUP_S3_BUCKET': 'mouhim-client-backups', 'BACKUP_S3_REGION': 'auto', 'BACKUP_S3_PATH_STYLE': 'true', 'MAIL_MAILER': 'brevo'}
+              if kind == 'pneu' else
+              {'OFFSITE_S3_ENDPOINT': endpoint, 'OFFSITE_S3_BUCKET': 'fleetora-client-backups', 'OFFSITE_S3_REGION': 'auto'}
+          )
+          for k, v in expected.items():
+              if k in values and values[k] != v: errors.append(f'{k}: does not match the approved setting')
+          if kind == 'pneu':
+              if 'BREVO_API_KEY' in values and not values['BREVO_API_KEY'].startswith('xkeysib-'):
+                  errors.append('BREVO_API_KEY: expected standard REST key format')
+              if not os.environ.get('OWNER_DRILL_MAILBOX'):
+                  errors.append('DRILL_OWNER_MAILBOX: missing or empty')
+              elif values.get('BACKUP_NOTIFY_EMAIL') != os.environ['OWNER_DRILL_MAILBOX']:
+                  errors.append('BACKUP_NOTIFY_EMAIL: differs from DRILL_OWNER_MAILBOX')
+          if errors:
+              for error in errors: print(f'{kind}: {error}')
+              print('REFUSED: protected environment secret missing or invalid; no provider contacted.')
+              sys.exit(2)
+          if kind == 'pneu': values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
+          print(f'{kind}: protected configuration valid (format only; no provider contacted)')
           PY
