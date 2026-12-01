@@ -1,0 +1,50 @@
+name: NEXUS V3 runtime role gate
+on:
+  pull_request:
+    branches: [release/nexus-commercial-20261201]
+permissions:
+  contents: read
+jobs:
+  role-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: bootstrap
+          POSTGRES_PASSWORD: synthetic-admin-only
+          POSTGRES_DB: nexus_gate
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U bootstrap -d nexus_gate"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NEXUS_ACTIVATION_MODE: synthetic
+      NEXUS_ACTIVATION_DB_HOST: 127.0.0.1
+      NEXUS_ACTIVATION_DB_NAME: nexus_gate
+      NEXUS_DATABASE_URL: postgres://bootstrap:synthetic-admin-only@127.0.0.1:5432/nexus_gate
+      NEXUS_RUNTIME_DATABASE_URL: postgres://nexus_runtime:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef@127.0.0.1:5432/nexus_gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Existing V2 database, V3 migration and role separation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 080be1f6d9c8837129be23d7a286cfa305b6463e
+          git show 080be1f6d9c8837129be23d7a286cfa305b6463e:db/schema.sql > "$RUNNER_TEMP/v2.sql"
+          psql "$NEXUS_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/v2.sql"
+          psql "$NEXUS_DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "INSERT INTO nexus_observations(app_id,environment,provider,resource_ref,probe_kind,state) VALUES('synthetic','test','http_public','test','http_reachability','unknown')"
+          node scripts/activate-v3.mjs
+          node scripts/activate-v3.mjs
+          test "$(psql "$NEXUS_RUNTIME_DATABASE_URL" -XAt -c "SELECT count(*) FROM nexus_observations WHERE app_id='synthetic'")" = 1
+          NEXUS_DATABASE_URL="$NEXUS_RUNTIME_DATABASE_URL" npm run db:check-privileges
+          if psql "$NEXUS_RUNTIME_DATABASE_URL" -X -v ON_ERROR_STOP=1 -c 'TRUNCATE nexus_knowledge_revisions'; then exit 1; fi
+          if psql "$NEXUS_RUNTIME_DATABASE_URL" -X -v ON_ERROR_STOP=1 -c 'CREATE TABLE public.forbidden(id int)'; then exit 1; fi
+          echo NEXUS_ROLE_TRANSITION_PASS
