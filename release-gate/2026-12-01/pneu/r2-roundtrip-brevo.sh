@@ -7,7 +7,8 @@
 #     ./r2-roundtrip-brevo.sh [result.json]
 #       Validation of the machinery WITHOUT any provider: S3 = local moto, Brevo = local mock over HTTPS
 #       (test CA generated here, api.brevo.com pinned to 127.0.0.1). Not a proof of R2 or Brevo.
-#   MODE=live IMG=<image> EXPECTED_SHA=<40 hex> ENV_FILE=<mode 0600 file> LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL \
+#   MODE=live IMG=<image> EXPECTED_SHA=<40 hex> ENV_FILE=<mode 0600 file> \
+#     LIVE_EXPECTED_RECIPIENT=<owner-confirmed mailbox> LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL \
 #     ./r2-roundtrip-brevo.sh [result.json]
 #       OWNER ONLY, after explicit authorization, on the owner's machine: writes ONE encrypted synthetic
 #       archive under drill-<run>/ in the client bucket (nothing else is touched), restores it into a new
