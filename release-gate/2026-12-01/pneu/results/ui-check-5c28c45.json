@@ -1,0 +1,152 @@
+{
+ "rehearsal": "pneu-ui-check",
+ "ok": false,
+ "assertions": [
+  {
+   "check": "web runs local/pneu-rc:5c28c45 revision",
+   "actual": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+   "expected": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+   "pass": true
+  },
+  {
+   "check": "worker runs the same revision as web",
+   "actual": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+   "expected": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+   "pass": true
+  },
+  {
+   "check": "web container has no route out (internal network only)",
+   "actual": "1/true",
+   "expected": "1/true",
+   "pass": true
+  },
+  {
+   "check": "browser: owner without 2FA is sent to the profile page, even when opening another page (D-47)",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: Livewire and Alpine are running (owner profile page)",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: owner pages: no console error, page error or failed same-origin request",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: admin: products table renders the seeded product",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: admin: products table search (Livewire round trip) keeps the tyre and drops the service",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: admin: top-bar global search finds the synthetic customer by name",
+   "actual": "False",
+   "expected": "True",
+   "pass": false
+  },
+  {
+   "check": "browser: admin: customer creation form renders",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: admin pages: no console error, page error or failed same-origin request",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: sale screen opens for the seller",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: sale screen: customer found by phone and selected (Livewire round trip)",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: sale screen: two lines in the cart (goods + service)",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: sale screen: confirmation reached (new-sale button shown)",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: workshop board opens for the seller",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser: sales and workshop pages: no console error, page error or failed same-origin request",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "browser ran every step (14 checks)",
+   "actual": "14",
+   "expected": "14",
+   "pass": true
+  },
+  {
+   "check": "database: exactly one confirmed sale for the synthetic customer",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "database: the sale is fully paid in cash and not zero",
+   "actual": "t",
+   "expected": "t",
+   "pass": true
+  },
+  {
+   "check": "database: M01 tyre stock 5 -> 4 through a stock movement",
+   "actual": "4/2",
+   "expected": "4/2",
+   "pass": true
+  },
+  {
+   "check": "database: the work order of the sale is in progress with the note",
+   "actual": "in_progress|TEST note UI",
+   "expected": "in_progress|TEST note UI",
+   "pass": true
+  },
+  {
+   "check": "database: the selected technician is assigned to it",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  }
+ ],
+ "image_revision": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+ "browser": "playwright chromium (host)",
+ "screens": [
+  "owner 2FA redirect to profile (D-47)",
+  "admin products table + table search, top-bar global search, customer create form (site manager)",
+  "sale screen /admin/vente",
+  "workshop board /admin/workshop"
+ ]
+}

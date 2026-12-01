@@ -1,0 +1,69 @@
+name: Fleetora client startup gate
+on:
+  pull_request:
+    branches: [release/gate-evidence-20261120]
+permissions:
+  contents: read
+jobs:
+  client-bootstrap:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/fleetora-railway-startup-20261201' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Targeted fresh PostgreSQL18 startup gate only (no providers or deployment)
+        env:
+          GATE_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch_exact() {
+            git init -q "$3"
+            git -C "$3" remote add origin "https://github.com/hdnkabour-gif/$1.git"
+            git -C "$3" fetch -q --depth=1 origin "$2"
+            git -C "$3" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$3" rev-parse HEAD)" = "$2"
+          }
+          fetch_exact nexus "$GATE_SHA" "$RUNNER_TEMP/nexus"
+          fetch_exact rent-car-app 267c44a801f50b5999d8872a1f0a4fe6efe5f63c "$RUNNER_TEMP/rent"
+          cd "$RUNNER_TEMP/rent"
+          npm ci --no-audit --no-fund >/dev/null
+          npm run build -w server
+          script="$RUNNER_TEMP/nexus/release-gate/2026-12-01/rent-car/railway-client-start.mjs"
+          node --input-type=module --check < "$script"
+          c="fleetora-startup-$GITHUB_RUN_ID"
+          trap 'docker rm -f "$c" >/dev/null 2>&1 || true' EXIT
+          export CLIENT_DB_HOST=127.0.0.1 CLIENT_DB_NAME=fleetora_gate NODE_ENV=production RELEASE_ISOLATED_DRILL=1
+          export BOOTSTRAP_DB_USER=bootstrap BOOTSTRAP_DB_PASSWORD="$(openssl rand -hex 16)"
+          export MIGRATION_ROLE_PASSWORD="$(openssl rand -hex 16)" APP_RUNTIME_ROLE_PASSWORD="$(openssl rand -hex 16)"
+          for p in "$BOOTSTRAP_DB_PASSWORD" "$MIGRATION_ROLE_PASSWORD" "$APP_RUNTIME_ROLE_PASSWORD"; do echo "::add-mask::$p"; done
+          docker run -d --name "$c" -p 127.0.0.1::5432 -e POSTGRES_USER=bootstrap -e POSTGRES_DB=fleetora_gate -e POSTGRES_PASSWORD="$BOOTSTRAP_DB_PASSWORD" postgres:18 >/dev/null
+          CLIENT_DB_PORT="$(docker port "$c" 5432/tcp | sed 's/.*://')"
+          export CLIENT_DB_PORT RUNTIME_DB_ROLE=rc_app
+          export MIGRATION_DATABASE_URL="postgres://rc_owner:$MIGRATION_ROLE_PASSWORD@127.0.0.1:$CLIENT_DB_PORT/fleetora_gate"
+          appurl="postgres://rc_app:$APP_RUNTIME_ROLE_PASSWORD@127.0.0.1:$CLIENT_DB_PORT/fleetora_gate"
+          runtime() { env -u BOOTSTRAP_DB_USER -u BOOTSTRAP_DB_PASSWORD -u MIGRATION_ROLE_PASSWORD -u APP_RUNTIME_ROLE_PASSWORD -u MIGRATION_DATABASE_URL RELEASE_START_MODE=runtime RELEASE_DRILL_ATTEMPTS=1 DATABASE_URL="$appurl" node --input-type=module -e "$(cat "$script")"; }
+          if runtime; then echo 'FAIL: runtime allowed before bootstrap'; exit 1; fi
+          echo 'PASS: runtime refused before bootstrap'
+          RELEASE_START_MODE=migrate node --input-type=module -e "$(cat "$script")"
+          runtime
+          echo 'PASS: role bootstrap, migration and runtime gate'
+          RELEASE_START_MODE=migrate node --input-type=module -e "$(cat "$script")"
+          runtime
+          echo 'PASS: idempotent bootstrap and migration'
+          if RELEASE_START_MODE=runtime DATABASE_URL="$appurl" node --input-type=module -e "$(cat "$script")"; then echo 'FAIL: elevated credentials allowed'; exit 1; fi
+          echo 'PASS: elevated credentials refused on runtime'
+          docker exec "$c" psql -X -U bootstrap -d fleetora_gate -v ON_ERROR_STOP=1 -Atc "SELECT (count(*)=2 AND bool_and(NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls OR rolreplication))) FROM pg_roles WHERE rolname IN ('rc_owner','rc_app')" | grep -qx t
+          echo 'PASS: both roles unprivileged'
+          manager="$RUNNER_TEMP/nexus/release-gate/2026-12-01/rent-car/railway-first-manager.mjs"
+          node --input-type=module --check < "$manager"
+          first_manager() { env -u BOOTSTRAP_DB_USER -u BOOTSTRAP_DB_PASSWORD -u MIGRATION_ROLE_PASSWORD -u APP_RUNTIME_ROLE_PASSWORD -u MIGRATION_DATABASE_URL RELEASE_START_MODE=runtime DATABASE_URL="$appurl" FLEETORA_MANAGER_EMAIL=manager.gate@example.test FLEETORA_MANAGER_NAME="Synthetic Manager" FLEETORA_MANAGER_PASSWORD="$MPASS" node --input-type=module -e "$(cat "$manager")"; }
+          MPASS="Gate-$(openssl rand -hex 16)-Aa9!"
+          echo "::add-mask::$MPASS"
+          first_manager
+          first_manager
+          docker exec "$c" psql -X -U bootstrap -d fleetora_gate -v ON_ERROR_STOP=1 -Atc "SELECT count(*)=1 AND bool_and(role_code='manager') FROM users" | grep -qx t
+          echo 'PASS: first manager created once, idempotent without reset'
+          echo 'TARGETED_STARTUP_GATE_PASS'

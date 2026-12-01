@@ -1,0 +1,25 @@
+name: NEXUS encrypted backup gate
+on:
+  pull_request:
+    branches: [release/nexus-commercial-20261201]
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Disposable PostgreSQL 18 encrypted roundtrip
+        shell: bash
+        run: |
+          set -euo pipefail
+          NET="nexus-backup-${GITHUB_RUN_ID}"
+          DB="nexus-backup-db-${GITHUB_RUN_ID}"
+          docker network create "$NET"
+          trap 'docker rm -f "$DB" >/dev/null 2>&1 || true; docker network rm "$NET" >/dev/null 2>&1 || true' EXIT
+          docker build -f ops/nexus-backup/Dockerfile -t nexus-backup-test .
+          docker run -d --name "$DB" --network "$NET" --network-alias test-db -e POSTGRES_USER=gate -e POSTGRES_PASSWORD=synthetic-only -e POSTGRES_DB=nexus_gate postgres:18-bookworm
+          for i in $(seq 1 60); do docker exec "$DB" pg_isready -U gate -d nexus_gate >/dev/null && break; sleep 1; done
+          docker exec "$DB" psql -U gate -d nexus_gate -v ON_ERROR_STOP=1 -c "CREATE TABLE nexus_sample(id bigint PRIMARY KEY, label text NOT NULL); INSERT INTO nexus_sample VALUES(1,'synthetic'),(2,'test');"
+          docker run --rm --network "$NET" -e NEXUS_BACKUP_MODE=synthetic -e NEXUS_BACKUP_DATABASE_URL=postgresql://gate:synthetic-only@test-db:5432/nexus_gate -e NEXUS_BACKUP_DB_HOST=test-db -e NEXUS_BACKUP_DB_NAME=nexus_gate -e NEXUS_BACKUP_PASSPHRASE=synthetic-acceptance-only-32-characters nexus-backup-test
