@@ -1,74 +1,49 @@
-# Railway CLIENT changes (prepared, NOT applied) and the run order for the final tests
+# Railway CLIENT changes and ordered commercial activation — revised 2026-11-30
 
-The staged patches (PNEU 82, Rent 49) remain **unapplied**. Nothing below has been changed in Railway. Each
-🔒 step is applied by the owner. Variable names only; values never appear here.
+**PREPARATION ONLY — NO-GO for real client data. No merge, Apply, deployment, migration, mail send, service retirement or purchase authorized by this document.** Supersedes the earlier SMTP and legacy archival instructions in this file; history is retained in Git. NEXUS #24/#25 and PNEU #35 record owner decisions.
 
-## A. RENT CAR CLIENT (project lucid-playfulness, staged services)
-What the staged configuration says today (read-only, 2026-11-30):
-- `Rent-Client-App`:
-  - source `release/rent-car-rc-20261125` (= `4e953c7`, **before #42**);
-  - start `npm run start -w server`;
-  - **preDeploy `node server/dist/src/scripts/migrate.js`**;
-  - healthcheck `/api/health/db`, volume `/data`;
-  - variables include `DATABASE_URL`, `BACKUP_*`, `OFFSITE_*`, and **`OFFSITE_REQUIRED` (wrong name)**.
-- `Rent-Client-DB`: `postgres:18`, volume `/var/lib/postgresql`.
+## 1. Verified code and evidence
 
-Changes to make 🔒:
-1. **Source:** after #42 is reviewed, point to the candidate that includes it, then to `660386c` or its successor once it is merged into the release candidate (not `main`).
-2. **`Rent-Client-App` (web, runtime):**
-   - **Remove the preDeploy command** (leave it empty);
-   - keep start `npm run start -w server`;
-   - `DATABASE_URL` = **runtime role** (not `POSTGRES_USER`);
-   - **remove `OFFSITE_REQUIRED`** and keep `BACKUP_OFFSITE_REQUIRED=true`;
-   - add `BACKUP_DAILY_AT=02:00` and `BACKUP_TIMEZONE=Africa/Casablanca`;
-   - keep `BACKUP_KEEP_LOCAL=false`;
-   - **must not have** `MIGRATION_DATABASE_URL` or `RUNTIME_DB_ROLE` (start-up refuses the first).
-3. **New service `Rent-Client-Migrate`:**
-   - same repository and source; start command `npm run migrate:prod -w server`; restart policy **Never**; no volume, no domain;
-   - variables `NODE_ENV=production`, `MIGRATION_DATABASE_URL` (owner role), `RUNTIME_DB_ROLE` (runtime role name);
-   - run it once before the web service's first deploy, and before every deploy that brings migrations.
-4. **Database roles** (once, as `POSTGRES_USER`, through `railway ssh` into `Rent-Client-DB`; not exposed):
-   - create `rc_owner` (owns the database and the `public` schema) and `rc_app` (LOGIN, no superuser, no CREATEDB, no CREATEROLE, no BYPASSRLS);
-   - `REVOKE CREATE ON SCHEMA public FROM PUBLIC`;
-   - `REVOKE CONNECT ON DATABASE postgres FROM PUBLIC`; grant CONNECT on the app database to `rc_owner` and `rc_app`.
+| Candidate | Exact head | Evidence |
+|---|---|---|
+| PNEU #34 | 5dae30e194865310985105e11487784adc25d530 | Existing combined RC; unchanged |
+| PNEU #36 | 9d9bf217ac924796a384c28f384befb83344d5b2 | CI 46524884970: 521 passed, 1 skipped, 4996 assertions; Pint 545 files; NEXUS 086396f clean-install 25/25 including cached explicit identical sender/recipient and omitted-recipient refusal |
+| PNEU #38 | 740a03a9598af5aa41d559a945cbe1d96ffcb41b | CI 46527548544: 521 passed, 1 skipped, 4996 assertions; only composer.lock, 18 versions changed, no packages added/removed; Claude reports audit 29 -> 0 (not independently executed by ChatGPT) |
+| Rent #42 | 7e958069c89b144edbb830a8604550be83e806a6 | Prior passing checks and OCR CI; review/owner authorization remains |
 
-   The migration job grants the rest (`RUNTIME_DB_ROLE`: data access, read-only `schema_migrations`). Proven on PostgreSQL 18: `rent-car/prod-pg18.sh`.
+Keep evidence at exact SHAs. Security upgrades alter runtime dependencies; do not label the 25/25 gate on #36 as executed on #38. Rebuild the integrated release image from its final lock; check runtime marker, boot, strict config-cache audit, key backup/restore paths and representative admin/sales/technician screens. Reuse unaffected results rather than rerun all old rehearsals.
 
-## B. PNEU CLIENT (staged services)
-What the staged configuration says today:
-- `PNEU-Client-Web`: source `release/pneu-rc-20261125` (= `5dae30e`), start `entrypoint.sh web`, healthcheck `/up`, **volume `/app/storage/app`** ✅, no preDeploy. **No `MAIL_*` or `BACKUP_NOTIFY_EMAIL`.**
-- `PNEU-Client-Worker`: `entrypoint.sh worker`, no volume ✅.
-- `PNEU-Client-DB`: `postgres:18`.
+## 2. Railway read-only snapshot
 
-Changes to make 🔒:
-1. **`PNEU-Client-Web` and `PNEU-Client-Worker`:** `DB_USERNAME`/`DB_PASSWORD` = **runtime role** (`pneu_app`). Add to web: `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`, `BACKUP_NOTIFY_EMAIL`.
-2. **New service `PNEU-Client-Migrate`:** same source; start command `php artisan migrate --force`, run through the entrypoint's pass-through (`entrypoint.sh php artisan migrate --force`); restart **Never**; `DB_*` = **owner role** (`pneu_owner`); the same `APP_KEY` and `APP_ENV`.
+Project lucid-playfulness (8cb69dd8-2bca-41d6-9760-2a5fda1d8de8).
 
-   Without it, the web service refuses to start: proven for the first deploy and for an upgrade (`pneu/roles-boot-pg18.sh`, 13/13).
-3. **Database roles:** `pneu_owner` (owner) and `pneu_app` (runtime), with default privileges granted by `pneu_owner` as in `pneu/roles-boot-pg18.sh`.
+- PNEU environment mouhim: STAGED 117 changes, patch 1749271b-599b-45de-adc9-8c9f46e2b16c. Client Web and Worker source release/pneu-rc-20261125. Web starts /usr/local/bin/entrypoint.sh web and mounts /app/storage/app (1024 MB); Worker starts /usr/local/bin/entrypoint.sh worker, no volume. Migrate has no source currently (must connect to exact approved candidate), start /usr/local/bin/entrypoint.sh php artisan migrate --force, preDeploy empty, restart NEVER, no volume. DB postgres:18. Runtime and migration role values/actual grants not independently verified. Web contains backup/R2 variable names; both Web and Worker have all five Brevo mail variable names. Web retains old SMTP variables; review and remove only when safe, do not use SMTP. Worker has no backup storage variables: verify the scheduler's assigned service and that all backup jobs run where durable files and R2 settings are available.
+- Rent production: STAGED 65 changes, patch fdbf3015-c598-4ac5-928c-803f2c449dc9. Rent-Client-App source fix/release-migration-boot-backup-schedule, start npm run start -w server, preDeploy empty, /data 1024 MB. BACKUP_OFFSITE_REQUIRED and BACKUP_RETRY_MINUTES present, old OFFSITE_REQUIRED absent. Runtime has DATABASE_URL, not MIGRATION_DATABASE_URL. Rent-Client-Migrate has no source, start npm run migrate:prod -w server, restart NEVER, no volume, migration credentials separated by variable names. DB postgres:18 with /var/lib/postgresql volume. Connect migration source to approved candidate before operation.
+- These are staged-create resources, not running client services. Do not apply whole patches blindly; check actual resolved references, secret configuration and cost headroom, review startup dependencies and ability to sequence services first. Names alone do not prove values, credential validity or DB grants. No legacy deletions.
 
-## C. Run order (each step only after the previous one passes) 🔒 = owner
-1. 🔒 Archive the old Rent Car demo and OCR TEST data: **`archive/RUNBOOK.md`** (owner-run; scripts pinned at `fe2e13f`), which supersedes `OLD-DATA-ARCHIVE-PROCEDURE.md` steps 1–3. **Nothing changes in the old environments before this passes.**
-2. Review #42; then 🔒 merge it into the Rent Car release candidate (not `main`), and run CI on the merged SHA.
-3. 🔒 Activate the client buckets' scoped keys: `mouhim-client-backups` and `fleetora-client-backups`.
-4. **R2 tests with those keys:**
-   - PNEU: `pneu/r2-roundtrip-smtp.sh`, with `ENV_FILE` holding the R2 key and the real SMTP settings;
-   - Rent Car: `rent-car/prod-pg18.sh`, with `R2_ENV` (section 8 also downloads and restores the R2 copy);
-   - a person confirms the PNEU failure e-mail arrived.
-5. 🔒 Apply the CLIENT changes in sections A and B, but **do not apply the staged patch as is**: edit it first to remove the web preDeploy and the `OFFSITE_REQUIRED` variable.
-6. **Clean start-up of each CLIENT:**
-   1. DB up;
-   2. role script;
-   3. migration job;
-   4. web;
-   5. first owner/manager created from the bootstrap variables, which are then removed;
-   6. `/up` or `/api/health/db` 200;
-   7. `/api/health/schema` `upToDate` (Rent Car);
-   8. the first scheduled backup recorded (Rent Car: `backup_runs`; PNEU: the 02:00 R2 archive);
-   9. restart, with nothing re-run.
-7. TEST copies:
-   - Rent Car: realign **Fleetora OCR Staging** after its archive;
-   - PNEU: realign **PNEU MOUHIM - STAGING** on `5dae30e`.
+## 3. Brevo (Railway Hobby)
 
-   Then business acceptance (Rent Car manager's 20 steps; PNEU real first invoice number + shop test).
-8. 🔒 Final GO and cutover. Retire the old environments only after their archives are verified and the owner signs.
+Owner-created API key is present by variable name on Web; Worker uses reference to Web. Both have MAIL_MAILER, MAIL_FROM_ADDRESS, MAIL_FROM_NAME, BACKUP_NOTIFY_EMAIL and BREVO_API_KEY. Owner explicitly chose the same verified Gmail mailbox for sender and recipient; this is allowed after #36. The connected Brevo account was checked: free plan, sendLimit 300, one active sender, no registered domains. Verify current quota and sender identity again at real test; free-address sender rewriting may occur. Never log or copy the key, never send to customers for rehearsal. The ChatGPT OAuth connection is not proof of application API authentication.
+
+## 4. R2 + alert gate — replacement contract
+
+Legacy pneu/r2-roundtrip-smtp.sh is **historical, DO NOT RUN on Hobby**. Preserve it. Its exit status currently covers machine assertions only, and its manual receipt field is not proof of actual receipt. Do not label a failed backup command as proof that mail was sent. Prepare a Brevo HTTPS successor before running any live test.
+
+Minimum requirements for the successor:
+- Explicit owner authorization before any actual R2 object upload or mail send; check existing quota/headroom and avoid paid provisioning. Dedicated client bucket, scoped credentials, unique drill prefix, synthetic data only; never touch existing objects. Isolated disposable database and labeled volumes, no production database access.
+- Verify pinned image SHA (label and /app/REVISION), use final lock, assert source/restore distinct, nonempty inventories, full table fingerprints and public/private file SHA-256; fail closed on command failure, archive encryption, prefix mismatch or missing evidence. Keep old successful drill evidence.
+- ENV_FILE permission 0600; validate required variable names and values without printing them. No shell tracing, secrets in Git/arguments/logs/results, or raw provider debug. Do not import untrusted proxy CA without review. Real secrets remain in the owner's controlled execution environment. Docker env values may be accessible to privileged operators; do not claim otherwise.
+- Use MAIL_MAILER=brevo, BREVO_API_KEY, MAIL_FROM_ADDRESS, MAIL_FROM_NAME, BACKUP_NOTIFY_EMAIL; no SMTP credentials. Verify actual test receipt with unique correlation token and provider event/message ID, record time and redacted evidence; separately simulate invalid key/quota/timeout and check failure/in-app alert without repeatedly sending real mail. API acceptance is not delivery. Machine result and manual receipt result distinct; overall status BLOCKED until both are verified.
+- Rent R2 drill: existing rent-car/prod-pg18.sh section 8 with scoped client R2_ENV, verify remote restore and backup retry/alert behaviour. No extra mailer absent a defined requirement.
+
+## 5. Ordered activation — separate approvals
+
+1. Legacy Rent demo and OCR TEST archival WAIVED BY OWNER, not PASSED. No old data migration; no stop/delete/volume removal authorized. Check legally required retention before later retirement.
+2. Review #36 then #38; obtain owner authorization to merge into release RC only, retarget #38 after #36 with exact ancestry and inspect diff/CI. Rent #42 likewise only to release RC. No main merge. Recheck no live service auto-deploys from affected RC branches before any push/merge.
+3. Record final integrated heads; build exact images and execute impacted gates; independently capture current Composer audit and business UI acceptance on the updated dependencies. Confirm actual R2 restore and alert receipt under separate authorized synthetic rehearsal.
+4. Review staged resources and actual startup ordering; migrate services currently disconnected, attach correct source before controlled execution, separate owner/migration/runtime/backup credentials; verify DB privileges, durable mounts, R2 config and scheduler location. Do not assume all-at-once Apply safely provisions roles before web starts. Establish rollback plan and expected monthly cost.
+5. Owner authorization for controlled CLIENT activation: DB first, bootstrap minimal roles, run migration job and verify completion, start web and required worker, bootstrap initial owner/manager, remove bootstrap credentials, verify health/schema/revision, verify first scheduled backup and isolated restore, restart without rerunning initialization. No real data until acceptance.
+6. Business acceptance: PNEU shop owner approves exact first invoice number, sales/technician/admin screens, accounting and permissions; Rent manager/accountant verifies acceptance checklist. Document independent GO/NO-GO for each application separately.
+7. Explicit owner approval for actual use/cutover and separate authorization for retiring redundant staging/demo resources. Avoid simultaneous duplicate services longer than needed; never suspend required backups to save cost.
+
+Open blockers: security audit independent reproduction, integrated runtime image/rehearsal, Brevo successor script and actual mailbox receipt, commercial R2/role grants/restore, exact first invoice number and business acceptance, owner release authorization. No tests rerun or live changes as part of this documentation.
