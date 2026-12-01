@@ -485,3 +485,150 @@ jobs:
           if kind == 'pneu': values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
           print(f'{kind}: protected configuration valid (format only; no provider contacted)')
           PY
+
+  pneu-diagnose:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action == 'labeled' && github.event.label.name == 'diagnose-pneu-preupload-20261201' && github.actor == 'hdnkabour-gif' && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    environment: commercial-live-drill
+    timeout-minutes: 45
+    steps:
+      - name: Checkout and build exact reviewed image without secrets
+        shell: bash
+        run: |
+          fetch_exact() {
+            local repo="$1" sha="$2" dir="$3"
+            git init -q "$dir"
+            git -C "$dir" remote add origin "https://github.com/hdnkabour-gif/$repo.git"
+            git -C "$dir" fetch -q --depth=1 origin "$sha"
+            git -C "$dir" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+          }
+          fetch_exact nexus 6b42babacb67414737efd4e613aa6387b3d727c3 "$RUNNER_TEMP/nexus"
+          fetch_exact Pneumatiques-MOUHIM 2437cc24cbe241398f299abaa1813c7bc2048009 "$RUNNER_TEMP/pneu"
+          printf '%s\n' '2437cc24cbe241398f299abaa1813c7bc2048009' > "$RUNNER_TEMP/pneu/REVISION"
+          docker build --label org.opencontainers.image.revision=2437cc24cbe241398f299abaa1813c7bc2048009 -t local/pneu-rc:2437cc2 "$RUNNER_TEMP/pneu"
+      - name: Diagnose failed pre-upload path only (no mail or R2 writes)
+        shell: bash
+        env:
+          PROVIDER_ENV: ${{ secrets.PNEU_DRILL_ENV }}
+          OWNER_DRILL_MAILBOX: ${{ secrets.DRILL_OWNER_MAILBOX }}
+        run: |
+          set +x
+          umask 077
+          W="$(mktemp -d)"
+          trap 'rm -rf "$W"' EXIT
+          export DRILL_KIND=pneu
+          python3 - "$W/provider.env" <<'PY'
+          import os, re, secrets, sys
+          kind = os.environ['DRILL_KIND']
+          endpoint = 'https://5454d0860025fd1cef09dd6e5456a634.r2.cloudflarestorage.com'
+          required = (
+              'BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_KEY BACKUP_S3_SECRET BACKUP_S3_PATH_STYLE MAIL_MAILER BREVO_API_KEY MAIL_FROM_ADDRESS MAIL_FROM_NAME BACKUP_NOTIFY_EMAIL'
+              if kind == 'pneu' else
+              'OFFSITE_S3_ENDPOINT OFFSITE_S3_BUCKET OFFSITE_S3_ACCESS_KEY_ID OFFSITE_S3_SECRET_ACCESS_KEY OFFSITE_S3_REGION'
+          ).split()
+          errors = []
+          values = {}
+          entries = {}
+          credential_fields = {'BACKUP_S3_KEY', 'BACKUP_S3_SECRET', 'BREVO_API_KEY', 'OFFSITE_S3_ACCESS_KEY_ID', 'OFFSITE_S3_SECRET_ACCESS_KEY'}
+          raw = os.environ.get('PROVIDER_ENV', '')
+          for n, line in enumerate(raw.splitlines(), 1):
+              if not line.strip(): continue
+              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
+              if not m:
+                  errors.append(f'line {n}: expected NAME=value (no value printed)')
+                  continue
+              k, v = m.groups()
+              if k not in required:
+                  errors.append(f'line {n}: unexpected variable (name and value withheld)')
+                  continue
+              if k in credential_fields:
+                  clean = v.strip(' \t')
+                  if len(clean) > 1 and clean[0] == clean[-1] and clean[0] in ('"', "'"):
+                      clean = clean[1:-1].strip(' \t')
+                  if clean != v:
+                      print(f'{k}: normalized surrounding whitespace or quotes')
+                  v = clean
+                  if not re.fullmatch(r'[A-Za-z0-9_+/=.-]+', v):
+                      errors.append(f'{k}: invalid credential characters')
+              elif v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              entries.setdefault(k, []).append(v)
+          for k, vv in entries.items():
+              # Permit only the specifically observed old placeholder + one new REST key.
+              # No duplicate real credentials can pass, and the downstream file is unique.
+              if k == 'BREVO_API_KEY' and len(vv) == 2 and vv.count('PLACEHOLDER') == 1:
+                  vv = [v for v in vv if v != 'PLACEHOLDER']
+                  print('BREVO_API_KEY: discarded obsolete template placeholder')
+              if len(vv) != 1:
+                  errors.append(f'{k}: duplicate')
+                  continue
+              v = vv[0]
+              if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
+                  errors.append(f'{k}: placeholder not replaced')
+              values[k] = v
+          for k in required:
+              if not values.get(k): errors.append(f'{k}: missing or empty')
+          expected = (
+              {'BACKUP_S3_ENDPOINT': endpoint, 'BACKUP_S3_BUCKET': 'mouhim-client-backups', 'BACKUP_S3_REGION': 'auto', 'BACKUP_S3_PATH_STYLE': 'true', 'MAIL_MAILER': 'brevo'}
+              if kind == 'pneu' else
+              {'OFFSITE_S3_ENDPOINT': endpoint, 'OFFSITE_S3_BUCKET': 'fleetora-client-backups', 'OFFSITE_S3_REGION': 'auto'}
+          )
+          for k, v in expected.items():
+              if k in values and values[k] != v: errors.append(f'{k}: does not match the approved setting')
+          if kind == 'pneu':
+              if 'BREVO_API_KEY' in values and not values['BREVO_API_KEY'].startswith('xkeysib-'):
+                  errors.append('BREVO_API_KEY: expected standard REST key format')
+              if not os.environ.get('OWNER_DRILL_MAILBOX'):
+                  errors.append('DRILL_OWNER_MAILBOX: missing or empty')
+              elif values.get('BACKUP_NOTIFY_EMAIL') != os.environ['OWNER_DRILL_MAILBOX']:
+                  errors.append('BACKUP_NOTIFY_EMAIL: differs from DRILL_OWNER_MAILBOX')
+          if errors:
+              for error in errors: print(f'{kind}: {error}')
+              print('REFUSED: protected environment secret missing or invalid; no provider contacted.')
+              sys.exit(2)
+          if kind == 'pneu': values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
+          print(f'{kind}: protected configuration valid (format only; no provider contacted)')
+          for value in values.values():
+              print('::add-mask::' + value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          with open(sys.argv[1], 'x', encoding='utf-8') as f:
+              for k, v in values.items(): f.write(k + '=' + v + '\n')
+          PY
+          unset PROVIDER_ENV
+          cd "$RUNNER_TEMP/nexus/release-gate/2026-12-01/pneu"
+          # Only a disposable copy on this runner is instrumented. Cut off every write to providers.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('r2-roundtrip-brevo.sh')
+          s = p.read_text()
+          s = s.split('# ---- 5. Encrypted backup', 1)[0]
+          s = s.replace("trap 'echo \"FATAL: line ${LINENO}: ${BASH_COMMAND}\" >&2' ERR", "trap 'echo DIAG_FATAL_LINE=${LINENO} >&2' ERR")
+          s = s.replace('refuse() { echo "REFUSED: $*" >&2;', 'refuse() { echo "DIAG_REFUSED_LINE=${BASH_LINENO[0]}" >&2;')
+          stages = [('1. Pinned image','image'), ('2. Configuration','configuration'), ('3. Mock Brevo','mock-readiness'), ('4. Disposable database','database-setup')]
+          import re
+          for section, name in stages:
+              s, n = re.subn(r'(?m)^(# ---- '+re.escape(section)+r'[^\n]*)$', r'\1\n'+'echo DIAG_STAGE='+name, s)
+              assert n == 1
+          s = s.replace('gate "database initialization"', 'echo DIAG_STAGE=database-initialization\ngate "database initialization"')
+          s = s.replace('FP drill >', 'echo DIAG_STAGE=inventory\nFP drill >')
+          s += '\necho DIAG_STAGE=r2-read-only-snapshot\napp --egress -- "php /drill/archive-check.php $PREFIX snapshot" > "$W/outside.json" 2>&1\ncheck "outside-prefix snapshot is valid" "$(J "$W/outside.json" \'bool(d["outside_sha256"] and len(d["outside_sha256"]) == 64 and d["outside_objects"] >= 0)\')" "True"\ngate "read-only diagnostic"\necho DIAG_STAGE=complete\n'
+          # Stage markers and safe line numbers only. No commands, raw logs, or actual/expected values.
+          p.write_text(s)
+          PY
+          bash -n ./r2-roundtrip-brevo.sh
+          rc=0
+          MODE=live IMG=local/pneu-rc:2437cc2 EXPECTED_SHA=2437cc24cbe241398f299abaa1813c7bc2048009 ENV_FILE="$W/provider.env" LIVE_EXPECTED_RECIPIENT="$OWNER_DRILL_MAILBOX" LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL bash ./r2-roundtrip-brevo.sh >"$W/drill.log" 2>&1 || rc=$?
+          python3 - "$W/drill.log" "$rc" <<'PY'
+          import re, sys
+          from pathlib import Path
+          for line in Path(sys.argv[1]).read_text(errors='replace').splitlines():
+              if re.fullmatch(r'DIAG_(?:STAGE=[a-z0-9-]+|FATAL_LINE=[0-9]+|REFUSED_LINE=[0-9]+)',line):
+                  print(line)
+              elif re.match(r'^(PASS|FAIL)  ',line):
+                  # Only output the known static check labels, never actual values.
+                  m = re.fullmatch(r'(PASS|FAIL)  (.*?)  \(actual=.*\)',line)
+                  if m and re.fullmatch(r'[A-Za-z0-9 /.,:;()_*=+>\-]+',m[2]):
+                      print(m[1]+' '+m[2])
+          print('Diagnostic exit: '+sys.argv[2])
+          sys.exit(int(sys.argv[2]))
+          PY
