@@ -117,11 +117,10 @@ jobs:
           if j.get('overall_status') == 'BLOCKED_PENDING_RECEIPT':
               print('BLOCKED_PENDING_RECEIPT: verify the unique PNEU-DRILL alert in the owner mailbox.')
               # A correlation token is not a credential. Do not publish addresses or provider identifiers.
-              for key in ('token', 'correlation_token', 'mail_token'):
-                  token = j.get(key)
-                  if isinstance(token, str) and re.fullmatch(r'PNEU-DRILL-[A-F0-9]{10}', token):
-                      print('Correlation token: ' + token)
-                      break
+              token = j.get('mail', {}).get('token')
+              if not isinstance(token, str) or not re.fullmatch(r'PNEU-DRILL-[A-F0-9]{10}', token):
+                  sys.exit('Missing valid receipt correlation token; inspect mailbox/provider before any retry.')
+              print('Correlation token: ' + token)
           if rc or not ok: sys.exit(1)
           PY
   rent:
@@ -224,10 +223,9 @@ jobs:
           if j.get('overall_status') == 'BLOCKED_PENDING_RECEIPT':
               print('BLOCKED_PENDING_RECEIPT: verify the unique PNEU-DRILL alert in the owner mailbox.')
               # A correlation token is not a credential. Do not publish addresses or provider identifiers.
-              for key in ('token', 'correlation_token', 'mail_token'):
-                  token = j.get(key)
-                  if isinstance(token, str) and re.fullmatch(r'PNEU-DRILL-[A-F0-9]{10}', token):
-                      print('Correlation token: ' + token)
-                      break
+              token = j.get('mail', {}).get('token')
+              if not isinstance(token, str) or not re.fullmatch(r'PNEU-DRILL-[A-F0-9]{10}', token):
+                  sys.exit('Missing valid receipt correlation token; inspect mailbox/provider before any retry.')
+              print('Correlation token: ' + token)
           if rc or not ok: sys.exit(1)
           PY
