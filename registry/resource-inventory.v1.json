@@ -84,7 +84,7 @@
       "scheduled": 0,
       "volume_count": 2,
       "provisioned_volume_mb": 10000,
-      "pending_changes": 95,
+      "pending_changes": 119,
       "observed_on": "2026-12-01"
     },
     {
