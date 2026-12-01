@@ -1,0 +1,87 @@
+{
+ "rehearsal": "pneu-separated-accounts-boot-pg18",
+ "old": "local/pneu-rc:ea55329",
+ "new": "local/pneu-rc:5dae30e",
+ "postgres": "18 (throwaway container)",
+ "ok": true,
+ "assertions": [
+  {
+   "check": "throwaway PostgreSQL major version",
+   "actual": "18",
+   "expected": "18",
+   "pass": true
+  },
+  {
+   "check": "[first deploy] candidate on an empty database refuses to start as the runtime role",
+   "actual": "exited",
+   "expected": "exited",
+   "pass": true
+  },
+  {
+   "check": "[first deploy] nothing was created by the runtime role",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "[upgrade] old schema installed by the owner migration job (local/pneu-rc:ea55329)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "[upgrade] old version serves as the runtime role",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "[upgrade] candidate refuses to start before its migrations (runtime cannot migrate)",
+   "actual": "exited",
+   "expected": "exited",
+   "pass": true
+  },
+  {
+   "check": "[upgrade] refusal is a permission error on DDL, not a crash loop of partial changes",
+   "actual": "yes",
+   "expected": "yes",
+   "pass": true
+  },
+  {
+   "check": "[upgrade] candidate migration job (owner role)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "[upgrade] candidate serves as the runtime role after its migrations",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "[upgrade] boot steps under the runtime role: secure-receipts safe=yes",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "[upgrade] restart: serves again (migrate is a no-op for the runtime role)",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "runtime role cannot create tables",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "runtime role cannot connect to another database",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  }
+ ]
+}

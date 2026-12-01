@@ -1,0 +1,1 @@
+STOP: wrong target. This shell is service 'sim-demo' (no id) in environment 'simulated', not the old-demo service b9f4e6a5-cd80-4707-9efd-47f809894f9f in environment 50ee0d5b-fd0c-4f9b-a209-d083b9e1c9d4. Nothing was done.

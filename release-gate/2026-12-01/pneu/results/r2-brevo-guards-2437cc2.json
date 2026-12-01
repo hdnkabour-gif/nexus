@@ -1,0 +1,157 @@
+{
+ "rehearsal": "r2-roundtrip-brevo guards (synthetic)",
+ "image": "local/pneu-rc:2437cc2",
+ "ok": true,
+ "assertions": [
+  {
+   "check": "no owner authorization phrase: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "ENV_FILE readable by others (644): refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "image of another commit: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "unknown variable DB_URL (synthetic) in ENV_FILE: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "unknown variable DB_HOST in ENV_FILE: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "proxy variable in ENV_FILE: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "SMTP variable in ENV_FILE: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "BACKUP_S3_ROOT in ENV_FILE: refused (the drill sets its prefix)",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "unknown arbitrary variable: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "duplicated variable: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "bare NAME line (would inherit the caller's value): refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "export line: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "leading space before the name: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "lower-case name: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "quoted value: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "value with a trailing space: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "missing required variable: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "endpoint that is not Cloudflare R2: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "another bucket than the dedicated client bucket: refused",
+   "actual": "2/1/0/0",
+   "expected": "2/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "mock not ready (port 443 held by a listener that never answers): refused, bounded, before any database or test",
+   "actual": "2/1/0/0/bounded",
+   "expected": "2/1/0/0/bounded",
+   "pass": true
+  },
+  {
+   "check": "positive control: the right server is accepted",
+   "actual": "0/1",
+   "expected": "0/1",
+   "pass": true
+  },
+  {
+   "check": "injected DB_URL (synthetic): refused before any connection (no network)",
+   "actual": "2/1",
+   "expected": "2/1",
+   "pass": true
+  },
+  {
+   "check": "redirected host (synthetic): refused before any connection",
+   "actual": "2/1",
+   "expected": "2/1",
+   "pass": true
+  },
+  {
+   "check": "port differing from the drill port: refused before any connection",
+   "actual": "2/1",
+   "expected": "2/1",
+   "pass": true
+  },
+  {
+   "check": "another PostgreSQL server behind the same name and port: refused (identity), nothing written",
+   "actual": "3/1/0",
+   "expected": "3/1/0",
+   "pass": true
+  }
+ ]
+}
