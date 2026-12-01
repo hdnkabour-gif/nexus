@@ -57,4 +57,13 @@ jobs:
           echo 'PASS: elevated credentials refused on runtime'
           docker exec "$c" psql -X -U bootstrap -d fleetora_gate -v ON_ERROR_STOP=1 -Atc "SELECT (count(*)=2 AND bool_and(NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls OR rolreplication))) FROM pg_roles WHERE rolname IN ('rc_owner','rc_app')" | grep -qx t
           echo 'PASS: both roles unprivileged'
+          manager="$RUNNER_TEMP/nexus/release-gate/2026-12-01/rent-car/railway-first-manager.mjs"
+          node --input-type=module --check < "$manager"
+          first_manager() { env -u BOOTSTRAP_DB_USER -u BOOTSTRAP_DB_PASSWORD -u MIGRATION_ROLE_PASSWORD -u APP_RUNTIME_ROLE_PASSWORD -u MIGRATION_DATABASE_URL RELEASE_START_MODE=runtime DATABASE_URL="$appurl" FLEETORA_MANAGER_EMAIL=manager.gate@example.test FLEETORA_MANAGER_NAME="Synthetic Manager" FLEETORA_MANAGER_PASSWORD="$MPASS" node --input-type=module -e "$(cat "$manager")"; }
+          MPASS="Gate-$(openssl rand -hex 16)-Aa9!"
+          echo "::add-mask::$MPASS"
+          first_manager
+          first_manager
+          docker exec "$c" psql -X -U bootstrap -d fleetora_gate -v ON_ERROR_STOP=1 -Atc "SELECT count(*)=1 AND bool_and(role_code='manager') FROM users" | grep -qx t
+          echo 'PASS: first manager created once, idempotent without reset'
           echo 'TARGETED_STARTUP_GATE_PASS'
