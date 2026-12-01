@@ -11,10 +11,10 @@
 
 ## A. Before either activation
 1. **Candidates:**
-   - PNEU: `release/pneu-rc-20261125`. Today that is `5c28c45`; it becomes the merge of #39 once approved. After #39, re-run CI and `2026-12-01/pneu/ui-check.sh` on that head only.
+   - PNEU: `release/pneu-rc-20261125` @ **`2437cc24cbe241398f299abaa1813c7bc2048009`** (final; #39 merged; CI ✅; browser check 23/23).
    - Rent Car: `release/rent-car-rc-20261125` @ `267c44a`.
 2. **Live provider proof (owner-authorized, on the owner's machine, before any client data):**
-   - PNEU: `2026-12-01/pneu/r2-roundtrip-brevo.sh` in live mode, using an image built from the exact commit, then **confirmation of receipt** of the e-mail carrying the token.
+   - PNEU: `2026-12-01/pneu/r2-roundtrip-brevo.sh` (hardened: exact 12-variable `ENV_FILE`, database identity, proxy isolation) in live mode, on a Linux host with native Docker, using an image built from `2437cc2`. Then **confirmation of receipt** of the e-mail carrying the token.
    - Rent Car: `2026-11-30/rent-car/prod-pg18.sh` section 8 with `R2_ENV` (bucket `fleetora-client-backups`).
 3. **Cost headroom:** check it on Railway Hobby before starting new services. Do not keep duplicate staging and client services longer than needed. Never suspend backups to save cost.
 

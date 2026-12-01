@@ -29,7 +29,7 @@
 |---|---|---|
 | Clean install + strict go-live audit with **cached** config:<br>- the owner's mail shape (same address, set explicitly);<br>- re-cached without `BACKUP_NOTIFY_EMAIL` → refused and named;<br>- re-cached with it → PASS | **25/25** | `pneu/results/clean-install-5c28c45.json` |
 | Backup → restore drill:<br>- real `backup:run`, encrypted;<br>- restore into a new database and folders;<br>- tables and figures compared | **15/15**:<br>- 3/3 files encrypted;<br>- 74 tables identical | `pneu/results/drill-5c28c45.json` |
-| **Browser** (Playwright Chromium, real image, internal network):<br>- owner 2FA redirect (D-47);<br>- products table and its search;<br>- customer form;<br>- top-bar search;<br>- **full sale in the browser** (customer, tyre + service, technician, cash, confirm);<br>- workshop board (start, note);<br>- DB checks (sale paid, stock 5→4, work order in progress with note and technician) | **23/24**. **FAIL: top-bar search** (HTTP 500, SQLSTATE HY093) | `pneu/results/ui-check-5c28c45.json` |
+| **Browser** (Playwright Chromium, real image, internal network):<br>- owner 2FA redirect (D-47);<br>- products table and its search;<br>- customer form;<br>- top-bar search;<br>- **full sale in the browser** (customer, tyre + service, technician, cash, confirm);<br>- workshop board (start, note);<br>- DB checks (sale paid, stock 5→4, work order in progress with note and technician) | **22/23** recorded assertions. **FAIL: top-bar search** (HTTP 500, SQLSTATE HY093) | `pneu/results/ui-check-5c28c45.json` |
 
 **Top-bar search defect:**
 - **Pre-existing:** the same failure occurs on the earlier candidate `5dae30e` (Filament 5.11.1), so it is not caused by #38. It was introduced in `ea55329`.
@@ -39,7 +39,7 @@
 - **Fix evidence:**
   - regression test: 7 cases, all failing before;
   - CI [46666567491](https://github.com/hdnkabour-gif/Pneumatiques-MOUHIM/actions/runs/46666567491) ✅ Pint 546 files; 528 passed, 1 skipped;
-  - the same browser check on image `6062d1e` (code-only overlay on `5c28c45`): **all checks PASS**, no HY093 (`pneu/results/ui-check-6062d1e.json`).
+  - the same browser check on image `6062d1e` (code-only overlay on `5c28c45`): **23/23**, no HY093 (`pneu/results/ui-check-6062d1e.json`).
 
 **Not covered by the browser check:**
 - desktop viewport only (no phone or tablet);
@@ -53,7 +53,7 @@
 ## 3. Brevo HTTPS successor of `r2-roundtrip-smtp.sh`
 **Script:** `pneu/r2-roundtrip-brevo.sh`, with `pneu/drill-php/*` and `pneu/mock-brevo.cjs`. It follows the revised CLIENT document, section 4. The old script stays **historical: do not run**.
 
-**Mock mode on the exact image `5c28c45`: 33/33 PASS** (`pneu/results/r2-brevo-mock-5c28c45.json`; overall status `MOCK_PASS_NOT_A_PROVIDER_PROOF`).
+**Mock mode on the exact image `5c28c45`: 33/33 PASS** with the first version of the script (`pneu/results/r2-brevo-mock-5c28c45.json`; overall status `MOCK_PASS_NOT_A_PROVIDER_PROOF`). **Superseded by section 7:** the hardened script ran 38/38 on the final RC.
 - **R2 round trip:**
   - pinned revision checked;
   - configuration validated without printing values;
@@ -66,7 +66,7 @@
   - positive alert: provider message id recorded, run token in the subject, in-app alert.
 - **Hygiene:** 0 secret value in any captured output; nothing left behind.
 
-**Live-mode guards, proven to refuse before any contact** (4/4, exit 2, no value echoed, no container started):
+**Live-mode guards, proven to refuse before any contact** (4/4 with the first version; **25/25 after hardening, see section 7**; exit 2, no value echoed, no container started):
 - missing owner authorization phrase;
 - `ENV_FILE` not 0600;
 - SMTP variables, quoted values or a non-R2 endpoint;
@@ -97,11 +97,11 @@ Staged CLIENT patch (`fdbf3015`), **variable names** checked against the code's 
   - Migrate `cd88a2d1` has **no source yet**.
 - **Web start-up:** the web entrypoint also runs `migrate --force` and `db:seed --force` at every start. With the runtime role this is a no-op when the schema is current, and **refuses to start** (fail closed) when a migration is pending. Proven 13/13.
 
-## 6. Remaining operational blockers
-1. **PNEU top-bar search** is broken on the integrated RC (pre-existing). Draft fix #39 needs independent review, then owner authorization to merge into the RC (not `main`). After that, re-run only CI and `pneu/ui-check.sh` on the new RC head.
-2. **Live provider proof**, owner-authorized and on the owner's machine:
-   - PNEU: `r2-roundtrip-brevo.sh` in live mode, followed by the **owner's confirmation of receipt**;
-   - Rent Car: `rent-car/prod-pg18.sh` section 8 with `R2_ENV` (`fleetora-client-backups`).
+## 6. Remaining operational blockers (updated after section 7)
+1. ~~**PNEU top-bar search**~~ **resolved.** #39 was reviewed (PASS) and merged into the RC by ChatGPT with owner authorization. The final RC is `2437cc2`, with CI ✅ and the browser check at 23/23 (section 7).
+2. **Live provider proof**, owner-authorized and on the owner's machine. Mail and R2 status stay **BLOCKED** until then.
+   - **PNEU:** `r2-roundtrip-brevo.sh` in live mode with the hardened script (section 7), then the **owner's confirmation of receipt**. Run it on a Linux host with native Docker. The script relies on `--network host`, which is validated there; under Docker Desktop, host networking must be enabled.
+   - **Rent Car:** `rent-car/prod-pg18.sh` section 8 with `R2_ENV` (`fleetora-client-backups`).
 3. **Railway CLIENT activation** following [`ACTIVATION-PROCEDURE.md`](ACTIVATION-PROCEDURE.md):
    - connect the two migration services to the exact commits and the Rent app to the RC branch;
    - create the roles, with **actual grants and credential values to be verified**;
@@ -111,3 +111,24 @@ Staged CLIENT patch (`fdbf3015`), **variable names** checked against the code's 
    - PNEU: owner 2FA, exact first invoice number, sale, workshop and admin screens on phone and tablet, Arabic;
    - Rent Car: the manager's 20 steps.
 5. **Owner release authorization** for each application, separately.
+
+## 7. Live-rehearsal safety fixes (review [nexus#25 comment 7314608906](https://github.com/hdnkabour-gif/nexus/pull/25#issuecomment-7314608906)) and the final RC
+**Final PNEU RC #34:**
+- `2437cc24cbe241398f299abaa1813c7bc2048009`, the merge of #39 by ChatGPT with owner authorization;
+- tree identical to the reviewed `6062d1e` (0-line diff);
+- post-merge CI [46670524907](https://github.com/hdnkabour-gif/Pneumatiques-MOUHIM/actions/runs/46670524907) ✅: Pint 546 files; Pest 528 passed, 1 skipped (5003 assertions).
+
+**Affected checks only, on image `local/pneu-rc:2437cc2`** (a code-only overlay on the full-build `5c28c45` image; no dependency, Dockerfile or `docker/` change):
+- the revision label and `/app/REVISION` are both `2437cc2`;
+- browser check **23/23** (`pneu/results/ui-check-2437cc2.json`): top-bar search finds the customer, no HY093;
+- the baseline counts are corrected: **22/23** on `5c28c45`, **23/23** on `6062d1e` (recorded assertions).
+
+| Finding | Fix in `r2-roundtrip-brevo.sh` / `drill-php` | Proof (synthetic values) |
+|---|---|---|
+| Arbitrary extra `ENV_FILE` entries were passed to Docker | **Exact allowlist of 12 names.** Unknown, duplicate or malformed lines are refused, as are bare `NAME` lines (inherited), `export`, a leading space, lower-case names, quotes, surrounding spaces and control characters. **Docker receives only a sanitized copy of the 12 values**, written by the script (0600); the owner's file is never passed | Harness **25/25** (`pneu/results/r2-brevo-guards-2437cc2.json`): 16 one-defect cases (`DB_URL`, `DB_HOST`, a proxy, SMTP, `BACKUP_S3_ROOT`, an unknown variable, a duplicate, bare, export, leading space, lower-case, quotes, trailing space, a missing variable, a non-R2 endpoint, another bucket) plus authorization, 0644 and wrong image. Each refuses with exit 2 before any container, without echoing a value. Mock run: "docker receives only the 12 allowed variables" ✅ |
+| `DB_URL` could redirect the database connection | `DB_URL` is **forced empty** in every run and **refused if set** (`_boot.php`, before any connection), together with any host, port, database or default connection other than the drill's | Harness: injected `DB_URL`, redirected host and port mismatch all refused before any connection (`--network none`); positive control accepted |
+| Resolved connection not proven before writes | **Every container run** first runs `db-identity.php`, which checks the cluster `system_identifier` read from this run's PostgreSQL container, then (`&&`) migrate, seed, approval or write | Harness: a second PostgreSQL behind the same name and port is **refused (exit 3), 0 tables written**. Mock run: identity ✅ before the setup |
+| Mock paths inherited proxies; the forced-failure endpoint could be routed | Setup, mock and forced-failure runs receive **no proxy variable** (`no_proxy=*`). Only live `--egress` runs (bucket snapshot, backup, archive check, restore, live alert) get the caller's proxies **by name**, with `NO_PROXY=127.0.0.1,localhost,::1,pneu-rc-db` forced, so the forced-failure endpoint `127.0.0.1:9` never goes through a proxy | Full mock run **with the caller's environment polluted** (proxies to a closed port, a synthetic `DB_URL`): **38/38** (`pneu/results/r2-brevo-mock-2437cc2.json`); probe "no proxy variable visible, `no_proxy=*`" ✅ |
+| Mock binding / readiness not fail-closed | A bounded probe **in a host-network container** (the namespace of the mock and the app runs) reads `/proc/net/tcp*` and requires **exactly `127.0.0.1:443`**, plus a TLS request with the run's CA within 3 s. If not ready, nothing runs. The `ss` check this replaces was **silently skipped** where `ss` was absent; the unbounded `curl` probe **hung** on a listener that never answers. Both are fixed | Harness: 443 held by a listener that never answers → refused, bounded, before any database or test |
+
+**Status unchanged:** real e-mail and R2 stay **BLOCKED** until the owner-authorized live run and the confirmation of receipt. No live test, merge, deploy or Railway Apply was performed.
