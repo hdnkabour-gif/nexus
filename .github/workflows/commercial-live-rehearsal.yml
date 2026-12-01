@@ -1,0 +1,233 @@
+# Controlled cloud rehearsal: no deployment and no main merge.
+# Only an owner-applied unique PR label can start a live job. Never re-add a label
+# or re-run PNEU after an uncertain acceptance; inspect the mailbox/provider first.
+name: Commercial live provider rehearsal
+on:
+  pull_request:
+    branches: [release/gate-evidence-20261120]
+    types: [opened, synchronize, labeled]
+permissions:
+  contents: read
+concurrency:
+  group: commercial-live-provider-20261201
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action != 'labeled' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify standard runner and pinned scripts without secrets
+        shell: bash
+        run: |
+          fetch_exact() {
+            local repo="$1" sha="$2" dir="$3"
+            git init -q "$dir"
+            git -C "$dir" remote add origin "https://github.com/hdnkabour-gif/$repo.git"
+            git -C "$dir" fetch -q --depth=1 origin "$sha"
+            git -C "$dir" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+          }
+          fetch_exact nexus 6b42babacb67414737efd4e613aa6387b3d727c3 "$RUNNER_TEMP/nexus"
+          docker info --format '{{.ServerVersion}}'
+          bash -n "$RUNNER_TEMP/nexus/release-gate/2026-12-01/pneu/r2-roundtrip-brevo.sh"
+          bash -n "$RUNNER_TEMP/nexus/release-gate/2026-12-01/rent-car/r2-live-guard.sh"
+          bash -n "$RUNNER_TEMP/nexus/release-gate/2026-11-30/rent-car/prod-pg18.sh"
+          echo "Cloud runner preflight passed; no provider contacted."
+  pneu:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action == 'labeled' && github.event.label.name == 'live-pneu-20261201' && github.actor == 'hdnkabour-gif' && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    environment: commercial-live-drill
+    timeout-minutes: 45
+    steps:
+      - name: Checkout and build exact reviewed image without secrets
+        shell: bash
+        run: |
+          fetch_exact() {
+            local repo="$1" sha="$2" dir="$3"
+            git init -q "$dir"
+            git -C "$dir" remote add origin "https://github.com/hdnkabour-gif/$repo.git"
+            git -C "$dir" fetch -q --depth=1 origin "$sha"
+            git -C "$dir" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+          }
+          fetch_exact nexus 6b42babacb67414737efd4e613aa6387b3d727c3 "$RUNNER_TEMP/nexus"
+          fetch_exact Pneumatiques-MOUHIM 2437cc24cbe241398f299abaa1813c7bc2048009 "$RUNNER_TEMP/pneu"
+          printf '%s\n' '2437cc24cbe241398f299abaa1813c7bc2048009' > "$RUNNER_TEMP/pneu/REVISION"
+          docker build --label org.opencontainers.image.revision=2437cc24cbe241398f299abaa1813c7bc2048009 -t local/pneu-rc:2437cc2 "$RUNNER_TEMP/pneu"
+      - name: One guarded real backup restore and one alert
+        shell: bash
+        env:
+          PROVIDER_ENV: ${{ secrets.PNEU_DRILL_ENV }}
+          OWNER_DRILL_MAILBOX: ${{ secrets.DRILL_OWNER_MAILBOX }}
+        run: |
+          set +x
+          umask 077
+          W="$(mktemp -d)"
+          trap 'rm -rf "$W"' EXIT
+          export DRILL_KIND=pneu
+          python3 - "$W/provider.env" <<'PY'
+          import os, re, secrets, sys
+          kind = os.environ['DRILL_KIND']
+          endpoint = 'https://5454d0860025fd1cef09dd6e5456a634.r2.cloudflarestorage.com'
+          required = (
+              'BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_KEY BACKUP_S3_SECRET BACKUP_S3_PATH_STYLE MAIL_MAILER BREVO_API_KEY MAIL_FROM_ADDRESS MAIL_FROM_NAME BACKUP_NOTIFY_EMAIL'
+              if kind == 'pneu' else
+              'OFFSITE_S3_ENDPOINT OFFSITE_S3_BUCKET OFFSITE_S3_ACCESS_KEY_ID OFFSITE_S3_SECRET_ACCESS_KEY OFFSITE_S3_REGION'
+          ).split()
+          def refuse():
+              print('REFUSED: protected environment secret missing or invalid; no provider contacted.')
+              sys.exit(2)
+          raw = os.environ.get('PROVIDER_ENV', '')
+          values = {}
+          for line in raw.splitlines():
+              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
+              if not m: refuse()
+              k, v = m.groups()
+              if k not in required or k in values or v != v.strip() or any(ord(c) < 32 for c in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")): refuse()
+              values[k] = v
+          if set(values) != set(required): refuse()
+          if kind == 'pneu':
+              if (values['BACKUP_S3_ENDPOINT'] != endpoint or values['BACKUP_S3_BUCKET'] != 'mouhim-client-backups' or values['BACKUP_S3_REGION'] != 'auto' or values['BACKUP_S3_PATH_STYLE'] != 'true' or values['MAIL_MAILER'] != 'brevo' or not values['BREVO_API_KEY'].startswith('xkeysib-') or not os.environ.get('OWNER_DRILL_MAILBOX') or values['BACKUP_NOTIFY_EMAIL'] != os.environ['OWNER_DRILL_MAILBOX']): refuse()
+              values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
+          else:
+              if values['OFFSITE_S3_ENDPOINT'] != endpoint or values['OFFSITE_S3_BUCKET'] != 'fleetora-client-backups' or values['OFFSITE_S3_REGION'] != 'auto': refuse()
+          for value in values.values():
+              print('::add-mask::' + value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          with open(sys.argv[1], 'x', encoding='utf-8') as f:
+              for k, v in values.items(): f.write(k + '=' + v + '\n')
+          PY
+          unset PROVIDER_ENV
+          cd "$RUNNER_TEMP/nexus/release-gate/2026-12-01/pneu"
+          rc=0
+          MODE=live IMG=local/pneu-rc:2437cc2 EXPECTED_SHA=2437cc24cbe241398f299abaa1813c7bc2048009 ENV_FILE="$W/provider.env" LIVE_EXPECTED_RECIPIENT="$OWNER_DRILL_MAILBOX" LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL bash ./r2-roundtrip-brevo.sh "$W/result.json" >"$W/drill.log" 2>&1 || rc=$?
+          # Never publish raw logs or the complete report from a public repository.
+          python3 - "$W/result.json" "$rc" <<'PY'
+          import json, pathlib, re, sys
+          p = pathlib.Path(sys.argv[1])
+          rc = int(sys.argv[2])
+          if not p.is_file():
+              print('No machine report; drill stopped. Check protected provider events before any retry. No automatic retry.')
+              sys.exit(1)
+          j = json.loads(p.read_text())
+          a = j.get('assertions', [])
+          passed = sum(x.get('pass') is True for x in a)
+          ok = bool(a) and passed == len(a) and (j.get('machine_ok') is True or j.get('ok') is True)
+          print(f'Machine assertions: {passed}/{len(a)}; process exit: {rc}')
+          if j.get('overall_status') == 'BLOCKED_PENDING_RECEIPT':
+              print('BLOCKED_PENDING_RECEIPT: verify the unique PNEU-DRILL alert in the owner mailbox.')
+              # A correlation token is not a credential. Do not publish addresses or provider identifiers.
+              for key in ('token', 'correlation_token', 'mail_token'):
+                  token = j.get(key)
+                  if isinstance(token, str) and re.fullmatch(r'PNEU-DRILL-[A-F0-9]{10}', token):
+                      print('Correlation token: ' + token)
+                      break
+          if rc or not ok: sys.exit(1)
+          PY
+  rent:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action == 'labeled' && github.event.label.name == 'live-rent-20261201' && github.actor == 'hdnkabour-gif' && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    environment: commercial-live-drill
+    timeout-minutes: 45
+    steps:
+      - name: Setup Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Prepare PostgreSQL 18 client and isolated boto3 environment
+        shell: bash
+        run: |
+          sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+          curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc >/dev/null
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/rent-venv"
+          "$RUNNER_TEMP/rent-venv/bin/pip" install --disable-pip-version-check boto3
+          echo "$RUNNER_TEMP/rent-venv/bin" >> "$GITHUB_PATH"
+      - name: Checkout and build exact reviewed image without secrets
+        shell: bash
+        run: |
+          fetch_exact() {
+            local repo="$1" sha="$2" dir="$3"
+            git init -q "$dir"
+            git -C "$dir" remote add origin "https://github.com/hdnkabour-gif/$repo.git"
+            git -C "$dir" fetch -q --depth=1 origin "$sha"
+            git -C "$dir" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+          }
+          fetch_exact nexus 6b42babacb67414737efd4e613aa6387b3d727c3 "$RUNNER_TEMP/nexus"
+          fetch_exact rent-car-app 267c44a801f50b5999d8872a1f0a4fe6efe5f63c "$RUNNER_TEMP/rent"
+          test "$(psql --version | awk '{print $3}' | cut -d. -f1)" = 18
+          (cd "$RUNNER_TEMP/rent" && npm ci && npm run build)
+          docker build --label org.opencontainers.image.revision=267c44a801f50b5999d8872a1f0a4fe6efe5f63c -t local/rentcar-rc:267c44a "$RUNNER_TEMP/rent"
+      - name: Guarded real R2 backup and restore
+        shell: bash
+        env:
+          PROVIDER_ENV: ${{ secrets.RENT_DRILL_ENV }}
+        run: |
+          set +x
+          umask 077
+          W="$(mktemp -d)"
+          trap 'rm -rf "$W"' EXIT
+          export DRILL_KIND=rent
+          python3 - "$W/provider.env" <<'PY'
+          import os, re, secrets, sys
+          kind = os.environ['DRILL_KIND']
+          endpoint = 'https://5454d0860025fd1cef09dd6e5456a634.r2.cloudflarestorage.com'
+          required = (
+              'BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_KEY BACKUP_S3_SECRET BACKUP_S3_PATH_STYLE MAIL_MAILER BREVO_API_KEY MAIL_FROM_ADDRESS MAIL_FROM_NAME BACKUP_NOTIFY_EMAIL'
+              if kind == 'pneu' else
+              'OFFSITE_S3_ENDPOINT OFFSITE_S3_BUCKET OFFSITE_S3_ACCESS_KEY_ID OFFSITE_S3_SECRET_ACCESS_KEY OFFSITE_S3_REGION'
+          ).split()
+          def refuse():
+              print('REFUSED: protected environment secret missing or invalid; no provider contacted.')
+              sys.exit(2)
+          raw = os.environ.get('PROVIDER_ENV', '')
+          values = {}
+          for line in raw.splitlines():
+              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
+              if not m: refuse()
+              k, v = m.groups()
+              if k not in required or k in values or v != v.strip() or any(ord(c) < 32 for c in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")): refuse()
+              values[k] = v
+          if set(values) != set(required): refuse()
+          if kind == 'pneu':
+              if (values['BACKUP_S3_ENDPOINT'] != endpoint or values['BACKUP_S3_BUCKET'] != 'mouhim-client-backups' or values['BACKUP_S3_REGION'] != 'auto' or values['BACKUP_S3_PATH_STYLE'] != 'true' or values['MAIL_MAILER'] != 'brevo' or not values['BREVO_API_KEY'].startswith('xkeysib-') or not os.environ.get('OWNER_DRILL_MAILBOX') or values['BACKUP_NOTIFY_EMAIL'] != os.environ['OWNER_DRILL_MAILBOX']): refuse()
+              values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
+          else:
+              if values['OFFSITE_S3_ENDPOINT'] != endpoint or values['OFFSITE_S3_BUCKET'] != 'fleetora-client-backups' or values['OFFSITE_S3_REGION'] != 'auto': refuse()
+          for value in values.values():
+              print('::add-mask::' + value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          with open(sys.argv[1], 'x', encoding='utf-8') as f:
+              for k, v in values.items(): f.write(k + '=' + v + '\n')
+          PY
+          unset PROVIDER_ENV
+          cd "$RUNNER_TEMP/nexus/release-gate/2026-12-01/rent-car"
+          GUARD_VALIDATE_ONLY=1 LIVE_AUTHORIZATION=RENT-R2-SYNTHETIC-DRILL R2_ENV_OWNER="$W/provider.env" EXPECTED_SHA=267c44a801f50b5999d8872a1f0a4fe6efe5f63c IMG=local/rentcar-rc:267c44a REPO="$RUNNER_TEMP/rent" bash ./r2-live-guard.sh >"$W/validate.log" 2>&1 || { echo 'Protected credential validation failed; no live drill started.'; exit 2; }
+          rc=0
+          LIVE_AUTHORIZATION=RENT-R2-SYNTHETIC-DRILL R2_ENV_OWNER="$W/provider.env" EXPECTED_SHA=267c44a801f50b5999d8872a1f0a4fe6efe5f63c IMG=local/rentcar-rc:267c44a REPO="$RUNNER_TEMP/rent" bash ./r2-live-guard.sh "$W/result.json" >"$W/drill.log" 2>&1 || rc=$?
+          # Never publish raw logs or the complete report from a public repository.
+          python3 - "$W/result.json" "$rc" <<'PY'
+          import json, pathlib, re, sys
+          p = pathlib.Path(sys.argv[1])
+          rc = int(sys.argv[2])
+          if not p.is_file():
+              print('No machine report; drill stopped. Check protected provider events before any retry. No automatic retry.')
+              sys.exit(1)
+          j = json.loads(p.read_text())
+          a = j.get('assertions', [])
+          passed = sum(x.get('pass') is True for x in a)
+          ok = bool(a) and passed == len(a) and (j.get('machine_ok') is True or j.get('ok') is True)
+          print(f'Machine assertions: {passed}/{len(a)}; process exit: {rc}')
+          if j.get('overall_status') == 'BLOCKED_PENDING_RECEIPT':
+              print('BLOCKED_PENDING_RECEIPT: verify the unique PNEU-DRILL alert in the owner mailbox.')
+              # A correlation token is not a credential. Do not publish addresses or provider identifiers.
+              for key in ('token', 'correlation_token', 'mail_token'):
+                  token = j.get(key)
+                  if isinstance(token, str) and re.fullmatch(r'PNEU-DRILL-[A-F0-9]{10}', token):
+                      print('Correlation token: ' + token)
+                      break
+          if rc or not ok: sys.exit(1)
+          PY
