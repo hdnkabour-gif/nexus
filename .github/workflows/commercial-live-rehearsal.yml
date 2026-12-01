@@ -77,6 +77,8 @@ jobs:
           ).split()
           errors = []
           values = {}
+          entries = {}
+          credential_fields = {'BACKUP_S3_KEY', 'BACKUP_S3_SECRET', 'BREVO_API_KEY', 'OFFSITE_S3_ACCESS_KEY_ID', 'OFFSITE_S3_SECRET_ACCESS_KEY'}
           raw = os.environ.get('PROVIDER_ENV', '')
           for n, line in enumerate(raw.splitlines(), 1):
               if not line.strip(): continue
@@ -88,11 +90,28 @@ jobs:
               if k not in required:
                   errors.append(f'line {n}: unexpected variable (name and value withheld)')
                   continue
-              if k in values:
+              if k in credential_fields:
+                  clean = v.strip(' \t')
+                  if len(clean) > 1 and clean[0] == clean[-1] and clean[0] in ('"', "'"):
+                      clean = clean[1:-1].strip(' \t')
+                  if clean != v:
+                      print(f'{k}: normalized surrounding whitespace or quotes')
+                  v = clean
+                  if not re.fullmatch(r'[A-Za-z0-9_+/=.-]+', v):
+                      errors.append(f'{k}: invalid credential characters')
+              elif v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              entries.setdefault(k, []).append(v)
+          for k, vv in entries.items():
+              # Permit only the specifically observed old placeholder + one new REST key.
+              # No duplicate real credentials can pass, and the downstream file is unique.
+              if k == 'BREVO_API_KEY' and len(vv) == 2 and vv.count('PLACEHOLDER') == 1:
+                  vv = [v for v in vv if v != 'PLACEHOLDER']
+                  print('BREVO_API_KEY: discarded obsolete template placeholder')
+              if len(vv) != 1:
                   errors.append(f'{k}: duplicate')
                   continue
-              if v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
-                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              v = vv[0]
               if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
                   errors.append(f'{k}: placeholder not replaced')
               values[k] = v
@@ -208,6 +227,8 @@ jobs:
           ).split()
           errors = []
           values = {}
+          entries = {}
+          credential_fields = {'BACKUP_S3_KEY', 'BACKUP_S3_SECRET', 'BREVO_API_KEY', 'OFFSITE_S3_ACCESS_KEY_ID', 'OFFSITE_S3_SECRET_ACCESS_KEY'}
           raw = os.environ.get('PROVIDER_ENV', '')
           for n, line in enumerate(raw.splitlines(), 1):
               if not line.strip(): continue
@@ -219,11 +240,28 @@ jobs:
               if k not in required:
                   errors.append(f'line {n}: unexpected variable (name and value withheld)')
                   continue
-              if k in values:
+              if k in credential_fields:
+                  clean = v.strip(' \t')
+                  if len(clean) > 1 and clean[0] == clean[-1] and clean[0] in ('"', "'"):
+                      clean = clean[1:-1].strip(' \t')
+                  if clean != v:
+                      print(f'{k}: normalized surrounding whitespace or quotes')
+                  v = clean
+                  if not re.fullmatch(r'[A-Za-z0-9_+/=.-]+', v):
+                      errors.append(f'{k}: invalid credential characters')
+              elif v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              entries.setdefault(k, []).append(v)
+          for k, vv in entries.items():
+              # Permit only the specifically observed old placeholder + one new REST key.
+              # No duplicate real credentials can pass, and the downstream file is unique.
+              if k == 'BREVO_API_KEY' and len(vv) == 2 and vv.count('PLACEHOLDER') == 1:
+                  vv = [v for v in vv if v != 'PLACEHOLDER']
+                  print('BREVO_API_KEY: discarded obsolete template placeholder')
+              if len(vv) != 1:
                   errors.append(f'{k}: duplicate')
                   continue
-              if v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
-                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              v = vv[0]
               if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
                   errors.append(f'{k}: placeholder not replaced')
               values[k] = v
@@ -306,6 +344,8 @@ jobs:
           ).split()
           errors = []
           values = {}
+          entries = {}
+          credential_fields = {'BACKUP_S3_KEY', 'BACKUP_S3_SECRET', 'BREVO_API_KEY', 'OFFSITE_S3_ACCESS_KEY_ID', 'OFFSITE_S3_SECRET_ACCESS_KEY'}
           raw = os.environ.get('PROVIDER_ENV', '')
           for n, line in enumerate(raw.splitlines(), 1):
               if not line.strip(): continue
@@ -317,11 +357,28 @@ jobs:
               if k not in required:
                   errors.append(f'line {n}: unexpected variable (name and value withheld)')
                   continue
-              if k in values:
+              if k in credential_fields:
+                  clean = v.strip(' \t')
+                  if len(clean) > 1 and clean[0] == clean[-1] and clean[0] in ('"', "'"):
+                      clean = clean[1:-1].strip(' \t')
+                  if clean != v:
+                      print(f'{k}: normalized surrounding whitespace or quotes')
+                  v = clean
+                  if not re.fullmatch(r'[A-Za-z0-9_+/=.-]+', v):
+                      errors.append(f'{k}: invalid credential characters')
+              elif v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              entries.setdefault(k, []).append(v)
+          for k, vv in entries.items():
+              # Permit only the specifically observed old placeholder + one new REST key.
+              # No duplicate real credentials can pass, and the downstream file is unique.
+              if k == 'BREVO_API_KEY' and len(vv) == 2 and vv.count('PLACEHOLDER') == 1:
+                  vv = [v for v in vv if v != 'PLACEHOLDER']
+                  print('BREVO_API_KEY: discarded obsolete template placeholder')
+              if len(vv) != 1:
                   errors.append(f'{k}: duplicate')
                   continue
-              if v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
-                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              v = vv[0]
               if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
                   errors.append(f'{k}: placeholder not replaced')
               values[k] = v
@@ -367,6 +424,8 @@ jobs:
           ).split()
           errors = []
           values = {}
+          entries = {}
+          credential_fields = {'BACKUP_S3_KEY', 'BACKUP_S3_SECRET', 'BREVO_API_KEY', 'OFFSITE_S3_ACCESS_KEY_ID', 'OFFSITE_S3_SECRET_ACCESS_KEY'}
           raw = os.environ.get('PROVIDER_ENV', '')
           for n, line in enumerate(raw.splitlines(), 1):
               if not line.strip(): continue
@@ -378,11 +437,28 @@ jobs:
               if k not in required:
                   errors.append(f'line {n}: unexpected variable (name and value withheld)')
                   continue
-              if k in values:
+              if k in credential_fields:
+                  clean = v.strip(' \t')
+                  if len(clean) > 1 and clean[0] == clean[-1] and clean[0] in ('"', "'"):
+                      clean = clean[1:-1].strip(' \t')
+                  if clean != v:
+                      print(f'{k}: normalized surrounding whitespace or quotes')
+                  v = clean
+                  if not re.fullmatch(r'[A-Za-z0-9_+/=.-]+', v):
+                      errors.append(f'{k}: invalid credential characters')
+              elif v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              entries.setdefault(k, []).append(v)
+          for k, vv in entries.items():
+              # Permit only the specifically observed old placeholder + one new REST key.
+              # No duplicate real credentials can pass, and the downstream file is unique.
+              if k == 'BREVO_API_KEY' and len(vv) == 2 and vv.count('PLACEHOLDER') == 1:
+                  vv = [v for v in vv if v != 'PLACEHOLDER']
+                  print('BREVO_API_KEY: discarded obsolete template placeholder')
+              if len(vv) != 1:
                   errors.append(f'{k}: duplicate')
                   continue
-              if v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
-                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              v = vv[0]
               if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
                   errors.append(f'{k}: placeholder not replaced')
               values[k] = v
