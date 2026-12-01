@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "classification": "redacted_resource_inventory",
+  "scope": "Dated connector snapshot of owner-authorized environments; provisioned storage, not consumed bytes, replicas or billing. Excludes employer environments. No current invoice or usage API connected.",
+  "records": [
+    {
+      "app_id": "tijara-os",
+      "project_name": "tijara-os-staging",
+      "environment": "staging",
+      "services": 3,
+      "successful": 3,
+      "scheduled": 0,
+      "volume_count": 2,
+      "provisioned_volume_mb": 10000,
+      "pending_changes": 0,
+      "observed_on": "2026-12-01"
+    },
+    {
+      "app_id": "nexus",
+      "project_name": "NEXUS Control Center",
+      "environment": "production",
+      "services": 6,
+      "successful": 6,
+      "scheduled": 3,
+      "volume_count": 1,
+      "provisioned_volume_mb": 5000,
+      "pending_changes": 0,
+      "observed_on": "2026-12-01"
+    },
+    {
+      "app_id": "pneu-mouhim",
+      "project_name": "PNEU MOUHIM - STAGING",
+      "environment": "staging",
+      "services": 3,
+      "successful": 3,
+      "scheduled": 0,
+      "volume_count": 2,
+      "provisioned_volume_mb": 2048,
+      "pending_changes": 0,
+      "observed_on": "2026-12-01"
+    },
+    {
+      "app_id": "nexora",
+      "project_name": "NEXORA Demo",
+      "environment": "demo",
+      "services": 1,
+      "successful": 1,
+      "scheduled": 0,
+      "volume_count": 0,
+      "provisioned_volume_mb": 0,
+      "pending_changes": 0,
+      "observed_on": "2026-12-01"
+    },
+    {
+      "app_id": "alloservix",
+      "project_name": "ALLOSERVIX Website",
+      "environment": "production",
+      "services": 1,
+      "successful": 1,
+      "scheduled": 0,
+      "volume_count": 1,
+      "provisioned_volume_mb": 1024,
+      "pending_changes": 0,
+      "observed_on": "2026-12-01"
+    },
+    {
+      "app_id": "rent-car",
+      "project_name": "Fleetora OCR Staging",
+      "environment": "staging",
+      "services": 2,
+      "successful": 2,
+      "scheduled": 0,
+      "volume_count": 2,
+      "provisioned_volume_mb": 5500,
+      "pending_changes": 0,
+      "observed_on": "2026-12-01"
+    },
+    {
+      "app_id": "pneu-mouhim",
+      "project_name": "lucid-playfulness",
+      "environment": "mouhim",
+      "services": 3,
+      "successful": 3,
+      "scheduled": 0,
+      "volume_count": 2,
+      "provisioned_volume_mb": 10000,
+      "pending_changes": 95,
+      "observed_on": "2026-12-01"
+    },
+    {
+      "app_id": "rent-car",
+      "project_name": "lucid-playfulness",
+      "environment": "production",
+      "services": 5,
+      "successful": 5,
+      "scheduled": 0,
+      "volume_count": 4,
+      "provisioned_volume_mb": 12048,
+      "pending_changes": 0,
+      "observed_on": "2026-12-01"
+    },
+    {
+      "app_id": "amanzine",
+      "project_name": "spectacular-victory",
+      "environment": "staging",
+      "services": 2,
+      "successful": 2,
+      "scheduled": 0,
+      "volume_count": 2,
+      "provisioned_volume_mb": 10000,
+      "pending_changes": 0,
+      "observed_on": "2026-12-01"
+    },
+    {
+      "app_id": "amanzine",
+      "project_name": "spectacular-victory",
+      "environment": "Amanzine",
+      "services": 2,
+      "successful": 2,
+      "scheduled": 0,
+      "volume_count": 1,
+      "provisioned_volume_mb": 500,
+      "pending_changes": 0,
+      "observed_on": "2026-12-01"
+    }
+  ]
+}
