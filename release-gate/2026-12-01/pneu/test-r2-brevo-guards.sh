@@ -17,7 +17,7 @@ drill_containers() { docker ps -a --format '{{.Names}}' | grep -c '^pneubrevo-' 
 BASE=$'BACKUP_S3_ENDPOINT=https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com\nBACKUP_S3_REGION=auto\nBACKUP_S3_BUCKET=mouhim-client-backups\nBACKUP_S3_KEY=synthetic-access-key-0001\nBACKUP_S3_SECRET=synthetic-secret-value-0001\nBACKUP_S3_PATH_STYLE=true\nBACKUP_ARCHIVE_PASSWORD=synthetic-archive-password-0001\nMAIL_MAILER=brevo\nBREVO_API_KEY=synthetic-brevo-key-0001\nMAIL_FROM_ADDRESS=alertes@pneu-mouhim.ma\nMAIL_FROM_NAME=PNEU MOUHIM\nBACKUP_NOTIFY_EMAIL=alertes@pneu-mouhim.ma'
 live() { # live <env-file> [extra env assignments...] -> "exit|stderr"
   local f="$1"; shift; local rc=0
-  env -u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy -u ALL_PROXY -u all_proxy "$@" MODE=live IMG="$IMG" EXPECTED_SHA="$EXPECTED_SHA" ENV_FILE="$f" \
+  env -u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy -u ALL_PROXY -u all_proxy LIVE_EXPECTED_RECIPIENT=alertes@pneu-mouhim.ma "$@" MODE=live IMG="$IMG" EXPECTED_SHA="$EXPECTED_SHA" ENV_FILE="$f" \
     bash "$S" "$W/ignored.json" > "$W/case.out" 2>&1 || rc=$?
   echo "$rc"; }
 case_env() { # case_env <name> <python transform of the BASE lines> -> path (mode 600)
@@ -30,7 +30,7 @@ expect_refusal() { # name env-file expected-text
 OK="$(case_env ok 'pass')"
 check "no owner authorization phrase: refused" "$(live "$OK")/$(grep -c 'LIVE_AUTHORIZATION' "$W/case.out")/$(drill_containers)" "2/1/0"
 chmod 644 "$OK"; check "ENV_FILE readable by others (644): refused" "$(live "$OK" LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL)/$(grep -c 'must be mode 600' "$W/case.out")/$(drill_containers)" "2/1/0"; chmod 600 "$OK"
-rc=0; env -u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy MODE=live LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL IMG=local/pneu-rc:5dae30e EXPECTED_SHA="$EXPECTED_SHA" ENV_FILE="$OK" bash "$S" "$W/x.json" > "$W/case.out" 2>&1 || rc=$?
+rc=0; env -u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy MODE=live LIVE_EXPECTED_RECIPIENT=alertes@pneu-mouhim.ma LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL IMG=local/pneu-rc:5dae30e EXPECTED_SHA="$EXPECTED_SHA" ENV_FILE="$OK" bash "$S" "$W/x.json" > "$W/case.out" 2>&1 || rc=$?
 check "image of another commit: refused" "$rc/$(grep -c 'not the expected commit' "$W/case.out")/$(drill_containers)" "2/1/0"
 
 # ---- B. Exact allowlist: one defect per case ----------------------------------------------------------------
@@ -50,6 +50,11 @@ expect_refusal "value with a trailing space: refused"                          "
 expect_refusal "missing required variable: refused"                            "$(case_env missing "del lines[8]")" "BREVO_API_KEY is missing or empty"
 expect_refusal "endpoint that is not Cloudflare R2: refused"                   "$(case_env endpoint "lines[0]='BACKUP_S3_ENDPOINT=https://203.0.113.10'")" "not a Cloudflare R2 endpoint"
 expect_refusal "another bucket than the dedicated client bucket: refused"      "$(case_env bucket "lines[2]='BACKUP_S3_BUCKET=mouhim'")" "not the dedicated client bucket"
+
+# Additional target guards: valid synthetic config, refuse mismatches before any provider call.
+check "missing explicit recipient authorization: refused" "$(live "$OK" LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL LIVE_EXPECTED_RECIPIENT=)/$(grep -c 'LIVE_EXPECTED_RECIPIENT must be' "$W/case.out")/$(drill_containers)" "2/1/0"
+check "caller cannot override dedicated bucket: refused" "$(live "$OK" LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL BUCKET_EXPECTED=unrelated-bucket)/$(grep -c 'BUCKET_EXPECTED cannot override' "$W/case.out")/$(drill_containers)" "2/1/0"
+expect_refusal "mail recipient differs from confirmed mailbox: refused" "$(case_env recipient "lines[11]='BACKUP_NOTIFY_EMAIL=other@example.test'")" "differs from the owner-confirmed recipient"
 
 # ---- C. Mock readiness fails closed (port 443 on loopback already taken) -------------------------------------
 python3 -c 'import socket,time;s=socket.socket();s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);s.bind(("127.0.0.1",443));s.listen(8);time.sleep(600)' & HOLD=$!; sleep 1

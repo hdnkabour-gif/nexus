@@ -1,0 +1,121 @@
+{
+ "rehearsal": "rent-car r2-live-guard (synthetic, validate-only)",
+ "sha": "267c44a801f50b5999d8872a1f0a4fe6efe5f63c",
+ "ok": true,
+ "assertions": [
+  {
+   "check": "positive control (valid synthetic file): accepted, validate-only stops before any run",
+   "actual": "0/1/0/0",
+   "expected": "0/1/0/0",
+   "pass": true
+  },
+  {
+   "check": "no owner authorization: refused",
+   "actual": "2/1",
+   "expected": "2/1",
+   "pass": true
+  },
+  {
+   "check": "file readable by others (644): refused",
+   "actual": "2/1",
+   "expected": "2/1",
+   "pass": true
+  },
+  {
+   "check": "image not labelled with the expected commit: refused",
+   "actual": "2/1",
+   "expected": "2/1",
+   "pass": true
+  },
+  {
+   "check": "REPO at another commit: refused",
+   "actual": "2/1",
+   "expected": "2/1",
+   "pass": true
+  },
+  {
+   "check": "MIGRATION_DATABASE_URL added: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "NODE_TLS_REJECT_UNAUTHORIZED added: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "proxy variable added: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "DATABASE_URL added: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "duplicated variable: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "bare NAME line (inherits the caller's value): refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "export line: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "quoted value: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "the other application's bucket: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "region other than auto: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "endpoint that is not Cloudflare R2: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "missing variable: refused",
+   "actual": "2/1/0",
+   "expected": "2/1/0",
+   "pass": true
+  },
+  {
+   "check": "no drill container was created by any case",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "no sanitized secret file left in /tmp",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  }
+ ]
+}

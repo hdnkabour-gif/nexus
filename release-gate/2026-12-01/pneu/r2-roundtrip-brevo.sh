@@ -7,7 +7,8 @@
 #     ./r2-roundtrip-brevo.sh [result.json]
 #       Validation of the machinery WITHOUT any provider: S3 = local moto, Brevo = local mock over HTTPS
 #       (test CA generated here, api.brevo.com pinned to 127.0.0.1). Not a proof of R2 or Brevo.
-#   MODE=live IMG=<image> EXPECTED_SHA=<40 hex> ENV_FILE=<mode 0600 file> LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL \
+#   MODE=live IMG=<image> EXPECTED_SHA=<40 hex> ENV_FILE=<mode 0600 file> \
+#     LIVE_EXPECTED_RECIPIENT=<owner-confirmed mailbox> LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL \
 #     ./r2-roundtrip-brevo.sh [result.json]
 #       OWNER ONLY, after explicit authorization, on the owner's machine: writes ONE encrypted synthetic
 #       archive under drill-<run>/ in the client bucket (nothing else is touched), restores it into a new
@@ -35,12 +36,15 @@ set -Eeuo pipefail
 trap 'echo "FATAL: line ${LINENO}: ${BASH_COMMAND}" >&2' ERR
 MODE="${MODE:?MODE=mock|live}"; IMG="${IMG:?}"; EXPECTED_SHA="${EXPECTED_SHA:?}"
 HERE="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-$(mktemp -d)/result.json}"
-BUCKET_EXPECTED="${BUCKET_EXPECTED:-mouhim-client-backups}"
 refuse() { echo "REFUSED: $*" >&2; exit 2; }
+# Never allow a caller to redirect this rehearsal to a different bucket.
+[ "${BUCKET_EXPECTED:-mouhim-client-backups}" = mouhim-client-backups ] || refuse "BUCKET_EXPECTED cannot override the dedicated client bucket"
+BUCKET_EXPECTED=mouhim-client-backups
 case "$MODE" in mock|live) ;; *) refuse "MODE must be mock or live";; esac
 [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || refuse "EXPECTED_SHA must be a full 40-hex commit"
 if [ "$MODE" = live ]; then
   [ "${LIVE_AUTHORIZATION:-}" = R2-UPLOAD-AND-ONE-ALERT-EMAIL ] || refuse "live mode needs LIVE_AUTHORIZATION=R2-UPLOAD-AND-ONE-ALERT-EMAIL (owner authorization)"
+  [ -n "${LIVE_EXPECTED_RECIPIENT:-}" ] || refuse "LIVE_EXPECTED_RECIPIENT must be the owner-confirmed mailbox"
   [ -f "${ENV_FILE:-}" ] || refuse "ENV_FILE is required in live mode"
   [ "$(stat -c %a "$ENV_FILE")" = 600 ] || refuse "$ENV_FILE must be mode 600"
 else
@@ -52,6 +56,7 @@ RUN="pneubrevo-$(openssl rand -hex 4)"; PREFIX="drill-$RUN"; TOKEN="PNEU-DRILL-$
 PG="$RUN-db"; MOCKC="$RUN-brevo"; W="$(mktemp -d)"; chmod 700 "$W"; umask 077
 ASSERTS=(); FAILED=0; MOTO_PID=""
 check() { local ok=false; [ "$2" = "$3" ] && ok=true || FAILED=1; ASSERTS+=("$(python3 -c 'import json,sys;print(json.dumps({"check":sys.argv[1],"actual":sys.argv[2],"expected":sys.argv[3],"pass":sys.argv[4]=="true"}))' "$1" "$2" "$3" "$ok")"); echo "$([ $ok = true ] && echo PASS || echo FAIL)  $1  (actual=$2 expected=$3)"; }
+gate() { [ "$FAILED" = 0 ] || refuse "precondition failed before $1; no further operation"; }
 owned() { [ "$(docker inspect -f '{{index .Config.Labels "nexus.disposable"}}' "$1" 2>/dev/null)" = "$RUN" ]; }
 teardown() { set +e; for c in "$PG" "$MOCKC"; do owned "$c" && docker rm -f "$c" >/dev/null 2>&1; done
   docker volume ls -q --filter "label=nexus.disposable=$RUN" | xargs -r docker volume rm >/dev/null 2>&1
@@ -114,6 +119,8 @@ for n, line in enumerate(text.split('\n'), 1):
 for k in ALLOWED:
     if not env.get(k): errors.append(f'{k} is missing or empty')
 if env.get('MAIL_MAILER') != 'brevo': errors.append('MAIL_MAILER must be brevo')
+if mode == 'live' and env.get('BACKUP_NOTIFY_EMAIL') != os.environ.get('LIVE_EXPECTED_RECIPIENT'):
+    errors.append('BACKUP_NOTIFY_EMAIL differs from the owner-confirmed recipient')
 if env.get('BACKUP_S3_BUCKET') != bucket: errors.append(f'BACKUP_S3_BUCKET is not the dedicated client bucket ({bucket})')
 if env.get('BACKUP_S3_PATH_STYLE') not in ('true', 'false'): errors.append('BACKUP_S3_PATH_STYLE must be true or false')
 if mode == 'live' and not re.fullmatch(r'https://[0-9a-f]{32}(\.eu)?\.r2\.cloudflarestorage\.com/?', env.get('BACKUP_S3_ENDPOINT', '')):
@@ -172,14 +179,16 @@ docker volume create --label "nexus.disposable=$RUN" "$RUN-s" >/dev/null; docker
 # addresses always bypass them. Every other run (setup, mocks, forced failures) sees no proxy at all.
 PROXY=(); if [ "$MODE" = live ]; then for v in HTTPS_PROXY HTTP_PROXY https_proxy http_proxy ALL_PROXY all_proxy; do [ -n "${!v:-}" ] && PROXY+=(-e "$v"); done; fi
 LOCAL_BYPASS=127.0.0.1,localhost,::1,pneu-rc-db
+# Explicit empty values override Docker client config auto-injection of proxy variables.
+CLEAR_PROXY=(-e HTTPS_PROXY= -e HTTP_PROXY= -e https_proxy= -e http_proxy= -e ALL_PROXY= -e all_proxy= -e FTP_PROXY= -e ftp_proxy=)
 MOCKNET=(--add-host api.brevo.com:127.0.0.1 -v "$W/mock/ca.crt:/drill-mock-ca.crt:ro")
 CA_INSTALL='if [ -s /drill-mock-ca.crt ]; then cp /drill-mock-ca.crt /usr/local/share/ca-certificates/drill-mock-ca.crt && update-ca-certificates >/dev/null 2>&1; fi; '
 # app [--egress] [extra docker args...] -- <shell command>
 # Every run first proves that its resolved connection reaches THIS drill's PostgreSQL server
 # (system_identifier read above from the container), with DB_URL forced empty; only then does it run.
-app() { local egress=0 extra=() net=(-e "no_proxy=*" -e "NO_PROXY=*"); [ "$1" = --egress ] && { egress=1; shift; }
+app() { local egress=0 extra=() net=("${CLEAR_PROXY[@]}" -e "no_proxy=*" -e "NO_PROXY=*"); [ "$1" = --egress ] && { egress=1; shift; }
   while [ "$1" != -- ]; do extra+=("$1"); shift; done; shift
-  if [ "$egress" = 1 ] && [ "$MODE" = live ]; then net=("${PROXY[@]}" -e "no_proxy=$LOCAL_BYPASS" -e "NO_PROXY=$LOCAL_BYPASS"); fi
+  if [ "$egress" = 1 ] && [ "$MODE" = live ]; then net=("${CLEAR_PROXY[@]}" "${PROXY[@]}" -e "no_proxy=$LOCAL_BYPASS" -e "NO_PROXY=$LOCAL_BYPASS"); fi
   docker run --rm --network host --add-host pneu-rc-db:127.0.0.1 --env-file "$ENVF" --env-file "$W/run.env" \
     -e BACKUP_S3_ROOT="$PREFIX" -e BACKUP_DISK=backups -e APP_NAME="$TOKEN" -e APP_ENV=production -e APP_DEBUG=false -e LOG_CHANNEL=stderr -e LOG_LEVEL=warning \
     -e DB_CONNECTION=pgsql -e DB_URL= -e DB_HOST=pneu-rc-db -e DB_PORT="$DBP" -e DRILL_DB_PORT="$DBP" -e DB_DATABASE=drill -e DB_USERNAME=postgres \
@@ -196,6 +205,7 @@ app -- "php /drill/db-identity.php $SYSID" > "$W/identity.out" 2>&1
 check "the resolved connection is the drill's own server (system_identifier), before any write" "$(J "$W/identity.out" 'd["identity_ok"]')" "True"
 app "${MOCKNET[@]}" -e BACKUP_S3_ENDPOINT=http://127.0.0.1:9 -- "php /drill/proxy-env.php" > "$W/proxy.out" 2>&1
 check "mock and forced-failure runs: no proxy variable visible, no_proxy=*" "$(J "$W/proxy.out" '"%d/%s" % (len(d["proxies_visible"]), d["no_proxy"])')" "0/*"
+gate "database initialization"
 app -- "php artisan migrate --force >/dev/null && php artisan db:seed --force >/dev/null && php artisan app:create-owner --from-env >/dev/null && php /acceptance/populate.php >/dev/null && php /drill/drill-files.php" > "$W/setup.out" 2>&1
 check "synthetic books and files written (secure-receipts exit 0)" "$(J "$W/setup.out" 'd["secure_receipts_exit"]')" "0"
 
@@ -205,8 +215,11 @@ app -- "php /drill/files-inventory.php source" > "$W/src.files" 2>&1
 check "source inventory: >50 tables, >0 rows overall" "$( [ "$(wc -l < "$W/src.tables")" -gt 50 ] && awk '{split($2,a,":"); s+=a[1]} END {print (s>0)?"nonempty":"empty"}' "$W/src.tables" || echo few)" "nonempty"
 check "source files: public and private (documents) both non-empty" "$(J "$W/src.files" '"%d/%d" % (len(d["public"])>0, len(d["documents"])>0)')" "1/1"
 
+gate "provider contact"
 # ---- 5. Encrypted backup to the client bucket, under drill-<run>/ only ---------------------------------
 app --egress -- "php /drill/archive-check.php $PREFIX snapshot" > "$W/outside.json" 2>&1
+check "outside-prefix snapshot is valid" "$(J "$W/outside.json" 'bool(d["outside_sha256"] and len(d["outside_sha256"]) == 64 and d["outside_objects"] >= 0)')" "True"
+gate "R2 upload"
 B=0; app --egress -- "php artisan backup:run --disable-notifications" > "$W/backup.out" 2>&1 || B=$?
 check "encrypted backup written to the client bucket (exit 0)" "$B" "0"
 app --egress -v "$W:/w:ro" -- "php /drill/archive-check.php $PREFIX check /w/outside.json" > "$W/archive.out" 2>&1 || true
@@ -215,6 +228,7 @@ check "every archive entry encrypted" "$(J "$W/archive.out" '"%s" % (d["entries"
 check "objects outside the drill prefix untouched" "$(J "$W/archive.out" 'd["outside_unchanged"]')" "True"
 
 # ---- 6. Restore FROM the bucket into a NEW database and folders, then compare ---------------------------
+gate "R2 restore"
 R=0; app --egress -- "php artisan app:backup-restore --disk=backups --into=drill_restored --files-to=/restore/public --documents-to=/restore/documents --force" > "$W/restore.out" 2>&1 || R=$?
 check "restored from the bucket into a new database (exit 0)" "$R" "0"
 check "source and restored databases are distinct and both present" "$(docker exec "$PG" psql -U postgres -tAc "select count(*) from pg_database where datname in ('drill','drill_restored')")" "2"
@@ -226,10 +240,13 @@ check "public and private files identical (SHA-256 per file)" "$(python3 -c 'imp
 # ---- 7. Mail: static configuration, then the negative paths (always the local mock) ----------------------
 app -- "php artisan app:go-live-audit" > "$W/audit.out" 2>&1 || true
 check "backup alert e-mail configuration PASS (static; not delivery)" "$(grep -c '^Backup alert e-mail: PASS' "$W/audit.out")" "1"
-NOTIF=0; FAILPORT=(-e BACKUP_S3_ENDPOINT=http://127.0.0.1:9)   # forced backup failure: a closed local port, never R2
+gate "mail test"
+# Prove the local endpoint refuses connections in the same networking namespace.
+app -- "php /drill/closed-port.php" || refuse "forced-failure port is not a confirmed closed loopback port"
+NOTIF=0; FAILPORT=(-e BACKUP_S3_ENDPOINT=http://127.0.0.1:9)
 for case in 401:"authentication or authorization (HTTP 401)" 429:"rate limit or quota (HTTP 429)" timeout:"provider unreachable or timed out"; do
   b="${case%%:*}"; want="${case#*:}"; before="$(wc -l < "$W/mock/requests.jsonl")"
-  app "${MOCKNET[@]}" "${FAILPORT[@]}" -e BREVO_API_KEY="mock-$b" -- "php /drill/alert-capture.php" > "$W/neg-$b.out" 2>&1 || true
+  app "${MOCKNET[@]}" "${FAILPORT[@]}" -e BREVO_API_KEY="mock-$b" -- "php /drill/closed-port.php && php /drill/alert-capture.php" > "$W/neg-$b.out" 2>&1 || true
   check "mock $b: the backup command fails (exit 1)" "$(J "$W/neg-$b.out" 'd["exit"]')" "1"
   check "mock $b: the e-mail failure is named, sanitized" "$(J "$W/neg-$b.out" '"%s" % ("'"$want"'" in (d["mail_error"] or ""))')" "True"
   check "mock $b: exactly one mail request, to one recipient, no e-mail accepted" "$(($(wc -l < "$W/mock/requests.jsonl") - before))/$(tail -1 "$W/mock/requests.jsonl" | python3 -c 'import json,sys; print(json.load(sys.stdin)["to_count"])')/$(J "$W/neg-$b.out" 'len(d["accepted"])')" "1/1/0"
@@ -238,9 +255,10 @@ for case in 401:"authentication or authorization (HTTP 401)" 429:"rate limit or 
 done
 
 # ---- 8. The positive alert: mock (mock mode) or ONE real e-mail through Brevo (live mode) ---------------
+gate "positive alert (one real email in live mode)"
 before="$(wc -l < "$W/mock/requests.jsonl")"; ACCEPTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-if [ "$MODE" = mock ]; then app "${MOCKNET[@]}" "${FAILPORT[@]}" -e BREVO_API_KEY=mock-ok -- "php /drill/alert-capture.php" > "$W/alert.out" 2>&1 || true
-else app --egress "${FAILPORT[@]}" -- "php /drill/alert-capture.php" > "$W/alert.out" 2>&1 || true; fi
+if [ "$MODE" = mock ]; then app "${MOCKNET[@]}" "${FAILPORT[@]}" -e BREVO_API_KEY=mock-ok -- "php /drill/closed-port.php && php /drill/alert-capture.php" > "$W/alert.out" 2>&1 || true
+else app --egress "${FAILPORT[@]}" -- "php /drill/closed-port.php && php /drill/alert-capture.php" > "$W/alert.out" 2>&1 || true; fi
 check "alert: the backup command fails (exit 1)" "$(J "$W/alert.out" 'd["exit"]')" "1"
 check "alert: exactly one e-mail accepted by the provider, with a message id" "$(J "$W/alert.out" '"%d/%s" % (len(d["accepted"]), bool(d["accepted"] and d["accepted"][0]["message_id"].strip()))')" "1/True"
 check "alert: the subject carries the run token" "$(J "$W/alert.out" '"%s" % (bool(d["accepted"]) and "'"$TOKEN"'" in d["accepted"][0]["subject"])')" "True"
