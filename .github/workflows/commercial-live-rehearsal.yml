@@ -632,3 +632,169 @@ jobs:
           print('Diagnostic exit: '+sys.argv[2])
           sys.exit(int(sys.argv[2]))
           PY
+
+  pneu-r2-read:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action == 'labeled' && github.event.label.name == 'diagnose-pneu-r2-read-20261201' && github.actor == 'hdnkabour-gif' && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    environment: commercial-live-drill
+    timeout-minutes: 45
+    steps:
+      - name: Checkout and build exact reviewed image without secrets
+        shell: bash
+        run: |
+          fetch_exact() {
+            local repo="$1" sha="$2" dir="$3"
+            git init -q "$dir"
+            git -C "$dir" remote add origin "https://github.com/hdnkabour-gif/$repo.git"
+            git -C "$dir" fetch -q --depth=1 origin "$sha"
+            git -C "$dir" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+          }
+          fetch_exact nexus 6b42babacb67414737efd4e613aa6387b3d727c3 "$RUNNER_TEMP/nexus"
+          fetch_exact Pneumatiques-MOUHIM 2437cc24cbe241398f299abaa1813c7bc2048009 "$RUNNER_TEMP/pneu"
+          printf '%s\n' '2437cc24cbe241398f299abaa1813c7bc2048009' > "$RUNNER_TEMP/pneu/REVISION"
+          docker build --label org.opencontainers.image.revision=2437cc24cbe241398f299abaa1813c7bc2048009 -t local/pneu-rc:2437cc2 "$RUNNER_TEMP/pneu"
+      - name: Inspect exact SDK and metadata read only; no database or email
+        shell: bash
+        env:
+          PROVIDER_ENV: ${{ secrets.PNEU_DRILL_ENV }}
+          OWNER_DRILL_MAILBOX: ${{ secrets.DRILL_OWNER_MAILBOX }}
+        run: |
+          set +x
+          umask 077
+          W="$(mktemp -d)"
+          trap 'rm -rf "$W"' EXIT
+          export DRILL_KIND=pneu
+          python3 - "$W/provider.env" <<'PY'
+          import os, re, secrets, sys
+          kind = os.environ['DRILL_KIND']
+          endpoint = 'https://5454d0860025fd1cef09dd6e5456a634.r2.cloudflarestorage.com'
+          required = (
+              'BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_KEY BACKUP_S3_SECRET BACKUP_S3_PATH_STYLE MAIL_MAILER BREVO_API_KEY MAIL_FROM_ADDRESS MAIL_FROM_NAME BACKUP_NOTIFY_EMAIL'
+              if kind == 'pneu' else
+              'OFFSITE_S3_ENDPOINT OFFSITE_S3_BUCKET OFFSITE_S3_ACCESS_KEY_ID OFFSITE_S3_SECRET_ACCESS_KEY OFFSITE_S3_REGION'
+          ).split()
+          errors = []
+          values = {}
+          entries = {}
+          credential_fields = {'BACKUP_S3_KEY', 'BACKUP_S3_SECRET', 'BREVO_API_KEY', 'OFFSITE_S3_ACCESS_KEY_ID', 'OFFSITE_S3_SECRET_ACCESS_KEY'}
+          raw = os.environ.get('PROVIDER_ENV', '')
+          for n, line in enumerate(raw.splitlines(), 1):
+              if not line.strip(): continue
+              m = re.fullmatch(r'([A-Z][A-Z0-9_]*)=(.+)', line)
+              if not m:
+                  errors.append(f'line {n}: expected NAME=value (no value printed)')
+                  continue
+              k, v = m.groups()
+              if k not in required:
+                  errors.append(f'line {n}: unexpected variable (name and value withheld)')
+                  continue
+              if k in credential_fields:
+                  clean = v.strip(' \t')
+                  if len(clean) > 1 and clean[0] == clean[-1] and clean[0] in ('"', "'"):
+                      clean = clean[1:-1].strip(' \t')
+                  if clean != v:
+                      print(f'{k}: normalized surrounding whitespace or quotes')
+                  v = clean
+                  if not re.fullmatch(r'[A-Za-z0-9_+/=.-]+', v):
+                      errors.append(f'{k}: invalid credential characters')
+              elif v != v.strip() or any(ord(ch) < 32 for ch in v) or (len(v)>1 and v[0]==v[-1] and v[0] in ('"', "'")):
+                  errors.append(f'{k}: surrounding whitespace, control characters or quotes')
+              entries.setdefault(k, []).append(v)
+          for k, vv in entries.items():
+              # Permit only the specifically observed old placeholder + one new REST key.
+              # No duplicate real credentials can pass, and the downstream file is unique.
+              if k == 'BREVO_API_KEY' and len(vv) == 2 and vv.count('PLACEHOLDER') == 1:
+                  vv = [v for v in vv if v != 'PLACEHOLDER']
+                  print('BREVO_API_KEY: discarded obsolete template placeholder')
+              if len(vv) != 1:
+                  errors.append(f'{k}: duplicate')
+                  continue
+              v = vv[0]
+              if v.upper() == 'PLACEHOLDER' or v.startswith('<'):
+                  errors.append(f'{k}: placeholder not replaced')
+              values[k] = v
+          for k in required:
+              if not values.get(k): errors.append(f'{k}: missing or empty')
+          expected = (
+              {'BACKUP_S3_ENDPOINT': endpoint, 'BACKUP_S3_BUCKET': 'mouhim-client-backups', 'BACKUP_S3_REGION': 'auto', 'BACKUP_S3_PATH_STYLE': 'true', 'MAIL_MAILER': 'brevo'}
+              if kind == 'pneu' else
+              {'OFFSITE_S3_ENDPOINT': endpoint, 'OFFSITE_S3_BUCKET': 'fleetora-client-backups', 'OFFSITE_S3_REGION': 'auto'}
+          )
+          for k, v in expected.items():
+              if k in values and values[k] != v: errors.append(f'{k}: does not match the approved setting')
+          if kind == 'pneu':
+              if 'BREVO_API_KEY' in values and not values['BREVO_API_KEY'].startswith('xkeysib-'):
+                  errors.append('BREVO_API_KEY: expected standard REST key format')
+              if not os.environ.get('OWNER_DRILL_MAILBOX'):
+                  errors.append('DRILL_OWNER_MAILBOX: missing or empty')
+              elif values.get('BACKUP_NOTIFY_EMAIL') != os.environ['OWNER_DRILL_MAILBOX']:
+                  errors.append('BACKUP_NOTIFY_EMAIL: differs from DRILL_OWNER_MAILBOX')
+          if errors:
+              for error in errors: print(f'{kind}: {error}')
+              print('REFUSED: protected environment secret missing or invalid; no provider contacted.')
+              sys.exit(2)
+          if kind == 'pneu': values['BACKUP_ARCHIVE_PASSWORD'] = secrets.token_hex(24)
+          print(f'{kind}: protected configuration valid (format only; no provider contacted)')
+          for value in values.values():
+              print('::add-mask::' + value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          with open(sys.argv[1], 'x', encoding='utf-8') as f:
+              for k, v in values.items(): f.write(k + '=' + v + '\n')
+          PY
+          unset PROVIDER_ENV
+          cat > "$W/read.php" <<'PHP'
+          <?php
+          require '/app/vendor/autoload.php';
+          function safeFailure(Throwable $e): void {
+              $codes = ['InvalidAccessKeyId','SignatureDoesNotMatch','AccessDenied','InvalidArgument','InvalidRequest','AuthorizationHeaderMalformed','NoSuchBucket','RequestTimeTooSkewed','InvalidToken','ExpiredToken','NotImplemented','MethodNotAllowed'];
+              $code = 'unclassified'; $status = 0;
+              for ($x=$e; $x; $x=$x->getPrevious()) {
+                  if (method_exists($x, 'getAwsCode')) {
+                      try { $v=$x->getAwsCode(); if (in_array($v,$codes,true)) $code=$v; } catch (Throwable) {}
+                  }
+                  if (method_exists($x,'getResponse')) {
+                      try { $v=$x->getResponse()->getStatusCode(); if (is_int($v)) $status=$v; } catch (Throwable) {}
+                  }
+                  if (is_int($x->getCode()) && $x->getCode()>=400 && $x->getCode()<=599) $status=$x->getCode();
+                  $m=$x->getMessage();
+                  if ($code==='unclassified') foreach($codes as $k) if(str_contains($m,$k)) {$code=$k;break;}
+                  if ($code==='unclassified' && preg_match('/certificate|SSL|TLS/i',$m)) $code='tls';
+                  if ($code==='unclassified' && preg_match('/resolve host|DNS/i',$m)) $code='dns';
+                  if ($code==='unclassified' && preg_match('/timeout|timed out/i',$m)) $code='timeout';
+              }
+              echo "READ_FAILURE_CODE=$code\nHTTP_STATUS=$status\n";
+          }
+          $cfg=['region'=>getenv('BACKUP_S3_REGION'),'endpoint'=>getenv('BACKUP_S3_ENDPOINT'),'accessKeyId'=>getenv('BACKUP_S3_KEY'),'accessKeySecret'=>getenv('BACKUP_S3_SECRET'),'pathStyleEndpoint'=>'true'];
+          $s=new AsyncAws\S3\S3Client($cfg);
+          $bucket=getenv('BACKUP_S3_BUCKET');
+          try {
+              $objects=$s->listObjectsV2(['Bucket'=>$bucket,'MaxKeys'=>10]);
+              $objects->resolve();
+              echo "SDK_LIST_OK\n";
+              $count=0;
+              foreach ($objects->getContents() as $o) {
+                  if (++$count>20) break;
+                  try { $h=$s->headObject(['Bucket'=>$bucket,'Key'=>$o->getKey()]);$h->resolve(); }
+                  catch(Throwable $x) {echo "SDK_HEAD_FAILED\n";safeFailure($x);exit(3);}
+              }
+              echo "SDK_HEAD_OK\n";
+              $adapter=new League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter($s,$bucket,'');
+              $fs=new League\Flysystem\Filesystem($adapter,['throw'=>true]);
+              $rows=0;
+              foreach($fs->listContents('',true) as $a) {
+                  if(!$a->isFile()) continue;
+                  if(++$rows>20) break;
+                  try { $size=$fs->fileSize($a->path());$mtime=$fs->lastModified($a->path()); }
+                  catch(Throwable $x) {echo "ADAPTER_METADATA_FAILED\n";safeFailure($x);exit(4);}
+              }
+              echo "ADAPTER_LIST_METADATA_OK\n";
+          } catch(Throwable $x) {echo "SDK_OR_ADAPTER_LIST_FAILED\n";safeFailure($x);exit(2);}
+          PHP
+          rc=0
+          # No app DB boot, no object PUT/DELETE, no Brevo transport/key passed into container.
+          grep '^BACKUP_S3_' "$W/provider.env" > "$W/r2-only.env"
+          chmod 600 "$W/r2-only.env"
+          docker run --rm --env-file "$W/r2-only.env" -e HTTPS_PROXY= -e HTTP_PROXY= -e https_proxy= -e http_proxy= -e ALL_PROXY= -e all_proxy= -v "$W/read.php:/read.php:ro" --entrypoint php local/pneu-rc:2437cc2 /read.php >"$W/read.log" 2>&1 || rc=$?
+          grep -E '^(SDK_LIST_OK|SDK_HEAD_OK|ADAPTER_LIST_METADATA_OK|SDK_HEAD_FAILED|ADAPTER_METADATA_FAILED|SDK_OR_ADAPTER_LIST_FAILED|READ_FAILURE_CODE=(InvalidAccessKeyId|SignatureDoesNotMatch|AccessDenied|InvalidArgument|InvalidRequest|AuthorizationHeaderMalformed|NoSuchBucket|RequestTimeTooSkewed|InvalidToken|ExpiredToken|NotImplemented|MethodNotAllowed|tls|dns|timeout|unclassified)|HTTP_STATUS=[0-9]{1,3})$' "$W/read.log" || true
+          echo "Read-only diagnostic exit: $rc"
+          exit "$rc"
