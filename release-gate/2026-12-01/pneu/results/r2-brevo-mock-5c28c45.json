@@ -1,0 +1,217 @@
+{
+ "rehearsal": "pneu-client-r2-brevo",
+ "mode": "mock",
+ "image": "local/pneu-rc:5c28c45",
+ "image_revision": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+ "drill_prefix": "drill-pneubrevo-31293349/",
+ "machine_ok": true,
+ "mail": {
+  "token": "PNEU-DRILL-B1B637FE24",
+  "provider_message_id": "<mock-1796135470585@smtp-relay.mailin.fr>",
+  "accepted_at_utc": "2026-12-01T14:31:00Z",
+  "meaning": "accepted by the provider; NOT proof of delivery"
+ },
+ "receipt": "NOT_APPLICABLE_MOCK",
+ "overall_status": "MOCK_PASS_NOT_A_PROVIDER_PROOF",
+ "left_in_bucket": null,
+ "assertions": [
+  {
+   "check": "image revision label = expected commit",
+   "actual": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+   "expected": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+   "pass": true
+  },
+  {
+   "check": "image /app/REVISION = expected commit",
+   "actual": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+   "expected": "5c28c45fe7b5c3136074d4b7a353be44d56af610",
+   "pass": true
+  },
+  {
+   "check": "configuration names and shapes valid (no value printed)",
+   "actual": "configuration OK",
+   "expected": "configuration OK",
+   "pass": true
+  },
+  {
+   "check": "synthetic books and files written (secure-receipts exit 0)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "source inventory: >50 tables, >0 rows overall",
+   "actual": "nonempty",
+   "expected": "nonempty",
+   "pass": true
+  },
+  {
+   "check": "source files: public and private (documents) both non-empty",
+   "actual": "1/1",
+   "expected": "1/1",
+   "pass": true
+  },
+  {
+   "check": "encrypted backup written to the client bucket (exit 0)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "exactly one archive under drill-pneubrevo-31293349/",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "every archive entry encrypted",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "objects outside the drill prefix untouched",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "restored from the bucket into a new database (exit 0)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "source and restored databases are distinct and both present",
+   "actual": "2",
+   "expected": "2",
+   "pass": true
+  },
+  {
+   "check": "every table identical after the round trip (count + md5)",
+   "actual": "identical",
+   "expected": "identical",
+   "pass": true
+  },
+  {
+   "check": "public and private files identical (SHA-256 per file)",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "backup alert e-mail configuration PASS (static; not delivery)",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "mock 401: the backup command fails (exit 1)",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "mock 401: the e-mail failure is named, sanitized",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "mock 401: exactly one mail request, to one recipient, no e-mail accepted",
+   "actual": "1/1/0",
+   "expected": "1/1/0",
+   "pass": true
+  },
+  {
+   "check": "mock 401: the owners still get the in-app alert",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "mock 429: the backup command fails (exit 1)",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "mock 429: the e-mail failure is named, sanitized",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "mock 429: exactly one mail request, to one recipient, no e-mail accepted",
+   "actual": "1/1/0",
+   "expected": "1/1/0",
+   "pass": true
+  },
+  {
+   "check": "mock 429: the owners still get the in-app alert",
+   "actual": "2",
+   "expected": "2",
+   "pass": true
+  },
+  {
+   "check": "mock timeout: the backup command fails (exit 1)",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "mock timeout: the e-mail failure is named, sanitized",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "mock timeout: exactly one mail request, to one recipient, no e-mail accepted",
+   "actual": "1/1/0",
+   "expected": "1/1/0",
+   "pass": true
+  },
+  {
+   "check": "mock timeout: the owners still get the in-app alert",
+   "actual": "3",
+   "expected": "3",
+   "pass": true
+  },
+  {
+   "check": "alert: the backup command fails (exit 1)",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "alert: exactly one e-mail accepted by the provider, with a message id",
+   "actual": "1/True",
+   "expected": "1/True",
+   "pass": true
+  },
+  {
+   "check": "alert: the subject carries the run token",
+   "actual": "True",
+   "expected": "True",
+   "pass": true
+  },
+  {
+   "check": "alert (mock): the mock received exactly that request",
+   "actual": "1/mock-ok",
+   "expected": "1/mock-ok",
+   "pass": true
+  },
+  {
+   "check": "alert: the owners also get the in-app alert",
+   "actual": "4",
+   "expected": "4",
+   "pass": true
+  },
+  {
+   "check": "no secret value in any captured output",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  }
+ ]
+}
