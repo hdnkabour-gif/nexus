@@ -150,7 +150,7 @@ jobs:
           if rc or not ok: sys.exit(1)
           PY
   rent:
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action == 'labeled' && github.event.label.name == 'live-rent-20261201' && github.actor == 'hdnkabour-gif' && github.run_attempt == 1 }}
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'prep/cloud-live-drill-20261201' && github.event.action == 'labeled' && (github.event.label.name == 'live-rent-20261201' || github.event.label.name == 'live-rent-20261201-format-retry1') && github.actor == 'hdnkabour-gif' && github.run_attempt == 1 }}
     runs-on: ubuntu-24.04
     environment: commercial-live-drill
     timeout-minutes: 45
