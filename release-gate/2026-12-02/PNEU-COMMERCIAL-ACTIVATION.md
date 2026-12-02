@@ -130,7 +130,7 @@ The GitHub API paths for secrets and environments are refused by the agent proxy
    Agents can carry out every step that does not require typing a secret, once the owner says so.
 
 ## 8. The single real test e-mail from the Railway environment
-**When:** after §7 step 1 and B.1–B.7, **before the first 02:00 backup exists**.
+**When:** after §7 step 1 and B.1–B.7, **before the first 02:00 backup exists**. Web starts with `RUN_SCHEDULER=false`; it is enabled only after this e-mail is accepted and received (runbook B.7b).
 
 **Run, in a `railway ssh` shell on `PNEU-Client-Web`:**
 ```bash
@@ -162,10 +162,10 @@ php artisan backup:monitor
 - **The manual `\password` step is replaced by a job that needs no typed password.**
   - It is modeled on the deployed Fleetora job.
   - Files:
-    - `pneu/railway-client-bootstrap.php` (sha256 `aaf53d66…53df`);
+    - `pneu/railway-client-bootstrap.php` (sha256 `0c11b3fc…72ab7`);
     - `pneu/railway-start-command.sh`;
     - `pneu/test-railway-client-bootstrap.sh`.
-  - Rehearsal **34/34** on PostgreSQL 18 with image `641dcf1` (`pneu/results/railway-client-bootstrap-641dcf1.json`).
+  - Rehearsal **40/40** on PostgreSQL 18. It adds an exact host pin to `pneu-client-db.railway.internal` and refuses placeholder, unrendered-reference and low-variety passwords with image `641dcf1` (`pneu/results/railway-client-bootstrap-641dcf1.json`).
   - The exact service configuration and the order are in `pneu/ACTIVATION-RUNBOOK.md`.
 - **Railway staged patch not touched.** The owner is editing the same patch (keys). The agent stages §2 of the runbook in one merge after the owner's five key steps.
 - **Owner key steps still open: 0/5.**

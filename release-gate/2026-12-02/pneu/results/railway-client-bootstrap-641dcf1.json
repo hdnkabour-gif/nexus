@@ -2,7 +2,7 @@
  "rehearsal": "pneu-railway-client-bootstrap",
  "image": "local/pneu-rc:641dcf1",
  "revision": "641dcf177b558b6af6417469a992cbb9daa64323",
- "bootstrap_php_sha256": "aaf53d6671a629d8a74b48c4a9463e7b48e5a8887f94ffffabcef7c08b2b53df",
+ "bootstrap_php_sha256": "0c11b3fc9b9d23f95ae0fc21d07f197f8e4837c2098ba2478a2f29fb17372ab7",
  "postgres": "18 (throwaway containers)",
  "ok": true,
  "assertions": [
@@ -20,8 +20,8 @@
   },
   {
    "check": "start command embeds exactly the reviewed file",
-   "actual": "aaf53d6671a629d8a74b48c4a9463e7b48e5a8887f94ffffabcef7c08b2b53df",
-   "expected": "aaf53d6671a629d8a74b48c4a9463e7b48e5a8887f94ffffabcef7c08b2b53df",
+   "actual": "0c11b3fc9b9d23f95ae0fc21d07f197f8e4837c2098ba2478a2f29fb17372ab7",
+   "expected": "0c11b3fc9b9d23f95ae0fc21d07f197f8e4837c2098ba2478a2f29fb17372ab7",
    "pass": true
   },
   {
@@ -31,9 +31,45 @@
    "pass": true
   },
   {
-   "check": "[refuse] non-private DB host without the drill flag",
-   "actual": "1/invalid private client DB target",
-   "expected": "1/invalid private client DB target",
+   "check": "[refuse] loopback host without the drill flag",
+   "actual": "1/database host is not PNEU-Client-DB",
+   "expected": "1/database host is not PNEU-Client-DB",
+   "pass": true
+  },
+  {
+   "check": "[refuse] the legacy PNEU database host",
+   "actual": "1/database host is not PNEU-Client-DB",
+   "expected": "1/database host is not PNEU-Client-DB",
+   "pass": true
+  },
+  {
+   "check": "[refuse] another private service host",
+   "actual": "1/database host is not PNEU-Client-DB",
+   "expected": "1/database host is not PNEU-Client-DB",
+   "pass": true
+  },
+  {
+   "check": "[refuse] placeholder runtime role password",
+   "actual": "1/credentials must be generated values, not placeholders",
+   "expected": "1/credentials must be generated values, not placeholders",
+   "pass": true
+  },
+  {
+   "check": "[refuse] unrendered Railway reference as a password",
+   "actual": "1/credentials must be generated values, not placeholders",
+   "expected": "1/credentials must be generated values, not placeholders",
+   "pass": true
+  },
+  {
+   "check": "[refuse] low-variety password",
+   "actual": "1/credentials must be generated values, not placeholders",
+   "expected": "1/credentials must be generated values, not placeholders",
+   "pass": true
+  },
+  {
+   "check": "[refuse] placeholder bootstrap password",
+   "actual": "1/credentials must be generated values, not placeholders",
+   "expected": "1/credentials must be generated values, not placeholders",
    "pass": true
   },
   {

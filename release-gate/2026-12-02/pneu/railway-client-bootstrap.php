@@ -7,6 +7,8 @@
 // Railway holds every password: the DB service's bootstrap superuser and two generated role passwords,
 // handed to this job through variable references. Nothing secret is printed, even on failure.
 //
+//  0. Fail-closed configuration: exact PNEU-Client-DB host, owner credentials pinned, generated
+//     (non-placeholder, distinct, >= 16 characters) passwords; then database identity checks.
 //  1. The bootstrap superuser creates pneu_owner (owns the database and schema; runs migrations) and
 //     pneu_app (LOGIN, data access only), without elevated attributes. This happens on an EMPTY
 //     database only. A re-run accepts only the exact expected state (idempotent; also the upgrade job).
@@ -20,8 +22,12 @@ declare(strict_types=1);
 
 const ROLE_OWNER = 'pneu_owner';
 const ROLE_APP = 'pneu_app';
+// Exact private host of the PNEU-Client-DB service (Railway names it after the service, as for
+// rent-client-db). The legacy database (postgres-ekyj) or any other service is refused.
+const EXPECTED_DB_HOST = 'pneu-client-db.railway.internal';
 const KNOWN = [
-    'incomplete bootstrap configuration', 'invalid private client DB target',
+    'incomplete bootstrap configuration', 'invalid private client DB target', 'database host is not PNEU-Client-DB',
+    'credentials must be generated values, not placeholders',
     'bootstrap must be a distinct DB owner', 'migration credentials not pinned to the owner role',
     'role passwords must be distinct and at least 16 characters',
     'private client DB not ready within startup budget', 'unexpected database identity',
@@ -32,6 +38,22 @@ const KNOWN = [
 function refuse(string $reason): never
 {
     throw new RuntimeException($reason);
+}
+
+// Placeholders, unrendered Railway references and low-variety values are refused before any connection.
+function weakSecret(string $v): bool
+{
+    if (str_contains($v, '${{') || str_contains($v, '}}') || preg_match('/^<.*>$/s', $v) === 1) {
+        return true;
+    }
+    $l = strtolower($v);
+    foreach (['placeholder', 'changeme', 'change-me', 'change_me', 'password', 'secret', 'example', 'temporary', 'dummy', 'sample', 'replace', 'todo', 'xxxx'] as $w) {
+        if (str_contains($l, $w)) {
+            return true;
+        }
+    }
+
+    return count(array_unique(str_split($v))) < 8;
 }
 
 function connect(string $host, int $port, string $db, string $user, string $password, int $attempts): PDO
@@ -105,9 +127,11 @@ try {
         refuse('incomplete bootstrap configuration');
     }
     if (! preg_match('/^[a-z0-9.-]{1,253}$/', $host)
-        || ! (str_ends_with($host, '.railway.internal') || ($drill && $host === '127.0.0.1'))
         || ! preg_match('/^[A-Za-z0-9_]{1,63}$/', $db) || $port < 1 || $port > 65535) {
         refuse('invalid private client DB target');
+    }
+    if (! ($host === EXPECTED_DB_HOST || ($drill && $host === '127.0.0.1'))) {
+        refuse('database host is not PNEU-Client-DB');
     }
     foreach (['BOOTSTRAP_DB_USER', 'BOOTSTRAP_DB_PASSWORD', 'MIGRATION_ROLE_PASSWORD', 'APP_RUNTIME_ROLE_PASSWORD', 'DB_USERNAME', 'DB_PASSWORD'] as $k) {
         if (($e[$k] ?? '') === '') {
@@ -126,6 +150,9 @@ try {
     if (strlen($ownerPw) < 16 || strlen($appPw) < 16 || hash_equals($ownerPw, $appPw)
         || hash_equals($ownerPw, $e['BOOTSTRAP_DB_PASSWORD']) || hash_equals($appPw, $e['BOOTSTRAP_DB_PASSWORD'])) {
         refuse('role passwords must be distinct and at least 16 characters');
+    }
+    if (weakSecret($ownerPw) || weakSecret($appPw) || weakSecret($e['BOOTSTRAP_DB_PASSWORD'])) {
+        refuse('credentials must be generated values, not placeholders');
     }
 
     // ---- 1 + 2. Roles, ownership and privileges (one transaction, serialized) -------------------------

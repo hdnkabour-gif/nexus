@@ -29,7 +29,7 @@ evidence:
   - "HISTORICAL 2026-12-01: Brevo new-IP alerts 22:55:41Z and 23:02:29Z for PNEU-MOUHIM-REST-PRODUCTION; Brevo transactional events (7 days): none; no PNEU-DRILL mail received => earlier e-mail NOT accepted"
   - "HISTORICAL 2026-12-02 00:29:13Z: Brevo alert 'IP autorisées pour l API désactivée' by the account owner; no SMTP change alert"
   - "CI_WORKFLOW: 18 commercial-live-rehearsal runs, logs scanned (counts only) => 0 leaked keys/addresses/headers, secrets masked, 0 artifacts"
-  - "NAMED_TEST 2026-12-02: PNEU-Client-Migrate bootstrap job (no typed password) 34/34 on PostgreSQL 18, image 641dcf1, results/railway-client-bootstrap-641dcf1.json"
+  - "NAMED_TEST 2026-12-02: PNEU-Client-Migrate bootstrap job (no typed password) 40/40 on PostgreSQL 18 (exact PNEU-Client-DB host pin, placeholder rejection), image 641dcf1, results/railway-client-bootstrap-641dcf1.json"
   - "DEPLOYMENT_METADATA 2026-12-02 01:13Z: commercial-live-rehearsal.yml disabled_manually (reversible)"
 reused_evidence:
   - "CI 46764186046 on 641dcf1 (533 passed, 1 skipped)"

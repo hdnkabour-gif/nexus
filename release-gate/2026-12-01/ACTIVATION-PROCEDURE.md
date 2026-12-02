@@ -29,7 +29,7 @@
 2. **Database only:** start `PNEU-Client-DB` (`130cabbe`, `postgres:18`, volume). No other service yet.
 3. **Roles, once, as the bootstrap superuser.**
    - **Superseded 2026-12-02.** The `PNEU-Client-Migrate` job now creates the roles and runs the migrations. It uses passwords that Railway generates, so nobody types one.
-   - See `../2026-12-02/pneu/ACTIVATION-RUNBOOK.md` (rehearsal 34/34).
+   - See `../2026-12-02/pneu/ACTIVATION-RUNBOOK.md` (rehearsal 40/40).
    - The manual path below stays only as a fallback.
    - Use a shell inside the DB service (`railway ssh`), never a public proxy.
    - **Run** the SQL proven in `2026-11-30/pneu/roles-boot-pg18.sh` lines 21–29, with the client database name instead of `pneu`:

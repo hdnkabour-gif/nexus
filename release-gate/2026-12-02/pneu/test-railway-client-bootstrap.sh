@@ -39,7 +39,13 @@ roles() { q "$1" "select count(*) from pg_roles where rolname in ('pneu_owner','
 
 # ---- refusals before any database change (fresh database) -------------------------------------------
 check "[refuse] APP_ENV not production" "$(jobx env "$DBP" -e APP_ENV=local)/$(reason env)" "1/incomplete bootstrap configuration"
-check "[refuse] non-private DB host without the drill flag" "$(jobx host "$DBP" -e RELEASE_ISOLATED_DRILL=0)/$(reason host)" "1/invalid private client DB target"
+check "[refuse] loopback host without the drill flag" "$(jobx host "$DBP" -e RELEASE_ISOLATED_DRILL=0)/$(reason host)" "1/database host is not PNEU-Client-DB"
+check "[refuse] the legacy PNEU database host" "$(jobx legacy "$DBP" -e RELEASE_ISOLATED_DRILL=0 -e DB_HOST=postgres-ekyj.railway.internal)/$(reason legacy)" "1/database host is not PNEU-Client-DB"
+check "[refuse] another private service host" "$(jobx other "$DBP" -e RELEASE_ISOLATED_DRILL=0 -e DB_HOST=pneu-client-web.railway.internal)/$(reason other)" "1/database host is not PNEU-Client-DB"
+check "[refuse] placeholder runtime role password" "$(jobx ph "$DBP" -e APP_RUNTIME_ROLE_PASSWORD=ChangeMe-ChangeMe-2026)/$(reason ph)" "1/credentials must be generated values, not placeholders"
+check "[refuse] unrendered Railway reference as a password" "$(jobx ref "$DBP" -e 'MIGRATION_ROLE_PASSWORD=${{PNEU-Client-DB.MIGRATION_ROLE_PASSWORD}}' -e 'DB_PASSWORD=${{PNEU-Client-DB.MIGRATION_ROLE_PASSWORD}}')/$(reason ref)" "1/credentials must be generated values, not placeholders"
+check "[refuse] low-variety password" "$(jobx low "$DBP" -e APP_RUNTIME_ROLE_PASSWORD=abababababababababab)/$(reason low)" "1/credentials must be generated values, not placeholders"
+check "[refuse] placeholder bootstrap password" "$(jobx bph "$DBP" -e BOOTSTRAP_DB_PASSWORD=placeholder-value-123456)/$(reason bph)" "1/credentials must be generated values, not placeholders"
 check "[refuse] migration job not running as pneu_owner" "$(jobx user "$DBP" -e DB_USERNAME=pneu_app)/$(reason user)" "1/migration credentials not pinned to the owner role"
 check "[refuse] migration password differs from the owner role password" "$(jobx pw "$DBP" -e DB_PASSWORD="x$OPW")/$(reason pw)" "1/migration credentials not pinned to the owner role"
 check "[refuse] bootstrap account is one of the application roles" "$(jobx boot "$DBP" -e BOOTSTRAP_DB_USER=pneu_owner)/$(reason boot)" "1/bootstrap must be a distinct DB owner"
