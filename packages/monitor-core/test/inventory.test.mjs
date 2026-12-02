@@ -6,7 +6,9 @@ test('portfolio is explicitly disconnected snapshot',()=>{
  assert.equal(inventory.schema_version,'1.0.0');
  assert.equal(inventory.connection_status,'discovery_only');
  assert.equal(inventory.data_classification,'operational_metadata_only');
- assert.equal(inventory.apps.length,6);
+ assert.equal(inventory.apps.length,8);
+ assert.ok(inventory.apps.some(a=>a.app_id==='tijara-os'));
+ assert.ok(inventory.apps.some(a=>a.app_id==='nexus'));
 });
 test('every app has unique identity, pinned main SHA and no claimed live adapter',()=>{
  const seen=new Set();
@@ -17,7 +19,9 @@ test('every app has unique identity, pinned main SHA and no claimed live adapter
    assert.match(x.repository,/^hdnkabour-gif\/[A-Za-z0-9_-]+$/);
    assert.match(x.main_sha,/^[a-f0-9]{40}$/);
    assert.equal(x.adapter_connected,false);
-   assert.equal(x.environment_mapping_verified,false);
+   assert.equal(typeof x.environment_mapping_verified,'boolean');
+   if(x.environment_mapping_verified)assert.ok(['tijara-os','nexus'].includes(x.app_id));
+   if(x.app_id==='tech-platform')assert.equal(x.environment_mapping_verified,false);
  }
 });
 test('no plaintext secret-bearing payload in discovery inventory',()=>{

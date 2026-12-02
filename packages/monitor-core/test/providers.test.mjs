@@ -39,3 +39,11 @@ test('Railway malformed project or GraphQL error rejected',async()=>{
  const id='8cb69dd8-2bca-41d6-9760-2a5fda1d8de8';
  await assert.rejects(()=>collectRailwayProject({projectId:id,token:'test-readonly-token',fetchImpl:async()=>({ok:true,json:async()=>({errors:[{message:'secret'}]})})}),/railway_query_rejected/);
 });
+
+test('anonymous reads require explicit opt-in and a public response; quota recorded',async()=>{
+ const fetchImpl=async(url,init)=>{assert.equal(init.headers.Authorization,undefined);assert.equal(init.redirect,'error');return {ok:true,headers:{get:k=>k==='x-ratelimit-remaining'?'20':'1796176800'},json:async()=>({full_name:'owner/repo',default_branch:'main',private:false})}};
+ let quota;const result=await collectGitHubRepo({repository:'owner/repo',allowAnonymous:true,fetchImpl,onRateLimit:async x=>{quota=x;}});
+ assert.equal(result.private,false);assert.equal(quota.remaining,20);
+ await assert.rejects(()=>collectGitHubRepo({repository:'owner/repo',fetchImpl}));
+ await assert.rejects(()=>collectGitHubRepo({repository:'owner/repo',allowAnonymous:true,fetchImpl:async()=>({ok:true,json:async()=>({full_name:'owner/repo',default_branch:'main',private:true})})}));
+});

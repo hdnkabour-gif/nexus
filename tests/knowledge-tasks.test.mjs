@@ -64,16 +64,19 @@ test('console and sync share ONE hourly GitHub budget below the anonymous limit;
  assert.ok(GITHUB_HOURLY_BUDGET<GITHUB_HOURLY_LIMIT);
  let time=now(),calls=0;const shared=createMemoryBudget({now:()=>time});
  const f=async url=>{calls++;return response(byUrl(url));};
- const console1=await readTasksWithinBudget(TASKS,{fetchImpl:f,now:()=>time,budget:shared});   // page refresh
- const sync1=await readTasksWithinBudget(TASKS,{fetchImpl:f,now:()=>time,budget:shared});      // hourly sync
- const console2=await readTasksWithinBudget(TASKS,{fetchImpl:f,now:()=>time,budget:shared});
- assert.equal(calls,3*TASKS.length);assert.ok(console1.every(r=>r.state!=='UNKNOWN')&&sync1.every(r=>r.state!=='UNKNOWN')&&console2.length===TASKS.length);
- const refused=await readTasksWithinBudget(TASKS,{fetchImpl:f,now:()=>time,budget:shared});   // 4*14=56 > 50
- assert.equal(calls,3*TASKS.length,'no request beyond the budget');
- assert.ok(refused.every(r=>r.state==='UNKNOWN'&&r.reason==='budget'),'UNKNOWN, not success or failure');
+ const batches=Math.floor(GITHUB_HOURLY_BUDGET/TASKS.length);
+ assert.ok(batches>=2);
+ for(let i=0;i<batches;i++){
+  const rows=await readTasksWithinBudget(TASKS,{fetchImpl:f,now:()=>time,budget:shared});
+  assert.ok(rows.every(r=>r.state!=='UNKNOWN'));
+ }
+ assert.equal(calls,batches*TASKS.length);
+ const refused=await readTasksWithinBudget(TASKS,{fetchImpl:f,now:()=>time,budget:shared});
+ assert.equal(calls,batches*TASKS.length,'no request beyond the budget');
+ assert.ok(refused.every(r=>r.state==='UNKNOWN'&&r.reason==='budget'));
  time+=3600_000;
  await readTasksWithinBudget(TASKS,{fetchImpl:f,now:()=>time,budget:shared});
- assert.equal(calls,4*TASKS.length,'a new hour opens a new window');
+ assert.equal(calls,(batches+1)*TASKS.length,'a new hour opens a new window');
 });
 test('GitHub reporting 0 remaining closes the shared budget until its reset; an unavailable budget store makes no request',async()=>{
  const time=now();const shared=createMemoryBudget({now:()=>time});let calls=0;

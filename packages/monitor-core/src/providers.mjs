@@ -16,17 +16,19 @@ function timeoutSignal(milliseconds=8_000) {
  * Fetch GitHub repo metadata only. Pass a dedicated read-only installation
  * token. Does not download source code, CI logs, secrets or customer records.
  */
-export async function collectGitHubRepo({repository,token,fetchImpl=fetch,timeoutMs=8000}) {
+export async function collectGitHubRepo({repository,token,allowAnonymous=false,onRateLimit=async()=>{},fetchImpl=fetch,timeoutMs=8000}) {
   const path=repositoryPath(repository);
-  ensureToken(token);
+  if(token||!allowAnonymous)ensureToken(token);
   const resp=await fetchImpl('https://api.github.com/repos/'+path,{
     method:'GET',
-    headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'},
-    signal:timeoutSignal(timeoutMs)
+    headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{}),'X-GitHub-Api-Version':'2022-11-28'},
+    redirect:'error',signal:timeoutSignal(timeoutMs)
   });
+  const remaining=resp?.headers?.get?.('x-ratelimit-remaining'),reset=resp?.headers?.get?.('x-ratelimit-reset');
+  if(/^\d+$/.test(remaining??'')&&/^\d+$/.test(reset??''))await onRateLimit({remaining:Number(remaining),reset:Number(reset)});
   if(!resp || !resp.ok) throw new Error('github_request_failed_'+(Number.isInteger(resp?.status)?resp.status:'unknown'));
   const raw=await resp.json();
-  if(!raw || typeof raw!=='object' || raw.full_name!==repository || typeof raw.default_branch!=='string') throw new Error('github_payload_invalid');
+  if(!raw || typeof raw!=='object' || raw.full_name!==repository || typeof raw.default_branch!=='string' || (!token&&raw.private!==false)) throw new Error('github_payload_invalid');
   const stamp=typeof raw.pushed_at==='string' && Number.isFinite(Date.parse(raw.pushed_at)) ? raw.pushed_at:null;
   return Object.freeze({
     provider:'github',repository:raw.full_name,default_branch:raw.default_branch,
@@ -48,7 +50,7 @@ export async function collectRailwayProject({projectId,token,fetchImpl=fetch,tim
     method:'POST',
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
     body:JSON.stringify({query,variables:{id:projectId}}),
-    signal:timeoutSignal(timeoutMs)
+    redirect:'error',signal:timeoutSignal(timeoutMs)
   });
   if(!resp || !resp.ok) throw new Error('railway_request_failed_'+(Number.isInteger(resp?.status)?resp.status:'unknown'));
   const raw=await resp.json();

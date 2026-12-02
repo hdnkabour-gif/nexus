@@ -10,6 +10,7 @@ const primary=[
  {href:'/console/topology',icon:'nodes',title:'العلاقات',short:'الخريطة'},
  {href:'/console/observability',icon:'pulse',title:'المراقبة',short:'المراقبة'},
  {href:'/console/backups',icon:'database',title:'الاسترجاع',short:'النسخ'},
+ {href:'/console/costs',icon:'activity',title:'الموارد والتكاليف',short:'التكاليف'},
  {href:'/console/incidents',icon:'alert',title:'الحوادث',short:'الحوادث'}
 ];
 const secondary=[

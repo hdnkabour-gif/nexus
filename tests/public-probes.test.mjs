@@ -2,7 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {publicProbeTargets,probeHttp,runHttpChecks,latestHttpChecks} from '../lib/public-probes.js';
 import {dbQuery,getPool} from '../lib/db.js';
 test('only verified domains are in bounded allowlist and sensitive targets omitted',()=>{
- const targets=publicProbeTargets();assert.equal(targets.length,7);
+ const targets=publicProbeTargets();assert.equal(targets.length,10);
+ assert.ok(targets.some(x=>x.app_id==='rent-car'&&x.environment==='commercial'));
+ assert.ok(targets.some(x=>x.app_id==='tijara-os'&&x.environment==='staging'));
  for(const x of targets)assert.match(x.host,/^[a-z0-9.-]+\.up\.railway\.app$/);
  assert.ok(!targets.some(x=>x.app_id==='tech-platform'));
 });
@@ -31,14 +33,14 @@ test('read-only probe observations are saved in isolated CI PostgreSQL, scoped b
 },async()=>{
  await dbQuery("DELETE FROM nexus_observations WHERE provider='http_public'");
  const results=await runHttpChecks({fetchImpl:async()=>({status:204})});
- assert.equal(results.length,7);
+ assert.equal(results.length,publicProbeTargets().length);
  assert.equal(results.every(r=>r.persisted===true),true);
  assert.equal(results.every(r=>r.status_code===204),true);
  const persisted=await latestHttpChecks();
- assert.equal(persisted.length,7);
+ assert.equal(persisted.length,publicProbeTargets().length);
  assert.ok(persisted.every(o=>o.state==='reachable'&&!o.stale));
  const rows=await dbQuery("SELECT count(*)::int AS c FROM nexus_observations WHERE provider='http_public'");
- assert.equal(rows.rows[0].c,7);
+ assert.equal(rows.rows[0].c,publicProbeTargets().length);
  await dbQuery("DELETE FROM nexus_observations WHERE provider='http_public'");
  await getPool().end();
 });

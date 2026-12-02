@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "verified_at": "2026-11-17",
+  "verified_at": "2026-12-01",
   "source": "Railway domains listing via authorized connector; NEXUS public-only endpoint probes",
   "scope": "HTTP reachability only, NOT application functionality or data integrity",
   "targets": [
@@ -14,7 +14,7 @@
       "app_id": "rent-car",
       "environment": "production",
       "host": "jmr-luxe-car.up.railway.app",
-      "label": "Rent Car — Web"
+      "label": "Fleetora — Legacy Web"
     },
     {
       "app_id": "alloservix",
@@ -45,6 +45,24 @@
       "environment": "staging",
       "host": "triumphant-courage-staging.up.railway.app",
       "label": "AMANZINE — Staging"
+    },
+    {
+      "app_id": "rent-car",
+      "environment": "commercial",
+      "host": "rent-client-app-production.up.railway.app",
+      "label": "Fleetora — Commercial"
+    },
+    {
+      "app_id": "tijara-os",
+      "environment": "staging",
+      "host": "tijara-os-staging.up.railway.app",
+      "label": "TIJARA OS — Staging"
+    },
+    {
+      "app_id": "nexus",
+      "environment": "production",
+      "host": "nexus-control-center.up.railway.app",
+      "label": "NEXUS — Production"
     }
   ],
   "deliberately_unmonitored": [

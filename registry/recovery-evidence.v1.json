@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "classification": "redacted_operational_evidence",
+  "observed_on": "2026-12-01",
+  "records": [
+    {
+      "app_id": "pneu-mouhim",
+      "environment": "isolated-rc",
+      "revision": "641dcf177b558b6af6417469a992cbb9daa64323",
+      "observed_on": "2026-12-01",
+      "scope": "Synthetic data; real R2 upload/download and isolated DB/files comparison passed; overall run 37/39, mail not proven.",
+      "restore": "verified",
+      "release": "staged",
+      "source": "https://github.com/hdnkabour-gif/nexus/actions/runs/46764340866",
+      "ci_source": "https://github.com/hdnkabour-gif/Pneumatiques-MOUHIM/actions/runs/46761709252",
+      "tests": "533 passed; 1 skipped",
+      "blocker": "Brevo new-IP authorization; no mail acceptance established."
+    },
+    {
+      "app_id": "rent-car",
+      "environment": "isolated-rc",
+      "revision": "267c44a801f50b5999d8872a1f0a4fe6efe5f63c",
+      "observed_on": "2026-12-01",
+      "scope": "Synthetic PostgreSQL18 data; actual encrypted R2 round-trip and isolated restore 25/25. Not a restore of customer production data.",
+      "restore": "verified",
+      "release": "commercial acceptance",
+      "source": "https://github.com/hdnkabour-gif/nexus/actions/runs/46752162920",
+      "ci_source": "https://github.com/hdnkabour-gif/rent-car-app/actions/runs/46767793821",
+      "tests": "357 server + 91 web passed (later storage-fix RC a7d05d6)",
+      "blocker": "Owner business acceptance; authenticated dashboard warning recheck."
+    },
+    {
+      "app_id": "nexus",
+      "environment": "pre-v3-production-backup",
+      "revision": "bb0d58d57fbe17bcefca668a624e80c1c9935914",
+      "observed_on": "2026-12-01",
+      "scope": "Pre-V3 production logical backup: encrypted R2 download restored separately, 6 tables / 9557 rows; ACL replay excluded. Revision is later V3 release, not backup schema.",
+      "restore": "verified",
+      "release": "V3 live",
+      "source": "https://github.com/hdnkabour-gif/nexus/pull/25#issuecomment-7329348542",
+      "ci_source": "https://github.com/hdnkabour-gif/nexus/pull/40",
+      "tests": "V3 integration CI 3/3; role gate passed",
+      "blocker": "First scheduled backup result and V3 recovery proof pending."
+    }
+  ]
+}
