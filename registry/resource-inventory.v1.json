@@ -16,7 +16,31 @@
       "observed_on": "2026-12-02",
       "stopped": 0,
       "unattached_volume_count": 0,
-      "runtime_state": "active"
+      "runtime_state": "ACTIVE",
+      "state_counts": {
+        "ACTIVE": 3,
+        "SCHEDULED": 0,
+        "STOPPED": 0,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "tijara-os",
+          "state": "ACTIVE",
+          "kind": "web"
+        },
+        {
+          "service": "tijara-migrate",
+          "state": "ACTIVE",
+          "kind": "job"
+        },
+        {
+          "service": "Postgres",
+          "state": "ACTIVE",
+          "kind": "database"
+        }
+      ]
     },
     {
       "app_id": "nexus",
@@ -31,7 +55,46 @@
       "observed_on": "2026-12-02",
       "stopped": 0,
       "unattached_volume_count": 0,
-      "runtime_state": "active"
+      "runtime_state": "ACTIVE",
+      "state_counts": {
+        "ACTIVE": 3,
+        "SCHEDULED": 3,
+        "STOPPED": 0,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "NEXUS-Migrate",
+          "state": "ACTIVE",
+          "kind": "job"
+        },
+        {
+          "service": "NEXUS-Knowledge-Sync",
+          "state": "SCHEDULED",
+          "kind": "cron"
+        },
+        {
+          "service": "Postgres",
+          "state": "ACTIVE",
+          "kind": "database"
+        },
+        {
+          "service": "nexus-web",
+          "state": "ACTIVE",
+          "kind": "web"
+        },
+        {
+          "service": "nexus-public-probes",
+          "state": "SCHEDULED",
+          "kind": "cron"
+        },
+        {
+          "service": "NEXUS-Backup",
+          "state": "SCHEDULED",
+          "kind": "cron"
+        }
+      ]
     },
     {
       "app_id": "pneu-mouhim",
@@ -46,14 +109,38 @@
       "observed_on": "2026-12-02",
       "stopped": 0,
       "unattached_volume_count": 0,
-      "runtime_state": "active"
+      "runtime_state": "ACTIVE",
+      "state_counts": {
+        "ACTIVE": 3,
+        "SCHEDULED": 0,
+        "STOPPED": 0,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "MOUHIM-Staging-Worker",
+          "state": "ACTIVE",
+          "kind": "worker"
+        },
+        {
+          "service": "MOUHIM-Staging-App",
+          "state": "ACTIVE",
+          "kind": "web"
+        },
+        {
+          "service": "Postgres",
+          "state": "ACTIVE",
+          "kind": "database"
+        }
+      ]
     },
     {
       "app_id": "nexora",
       "project_name": "NEXORA Demo",
       "environment": "demo",
       "services": 1,
-      "successful": 1,
+      "successful": 0,
       "scheduled": 0,
       "volume_count": 0,
       "provisioned_volume_mb": 0,
@@ -61,7 +148,21 @@
       "observed_on": "2026-12-02",
       "stopped": 1,
       "unattached_volume_count": 0,
-      "runtime_state": "stopped"
+      "runtime_state": "STOPPED",
+      "state_counts": {
+        "ACTIVE": 0,
+        "SCHEDULED": 0,
+        "STOPPED": 1,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "nexora-web-demo",
+          "state": "STOPPED",
+          "kind": "web"
+        }
+      ]
     },
     {
       "app_id": "alloservix",
@@ -76,7 +177,21 @@
       "observed_on": "2026-12-02",
       "stopped": 0,
       "unattached_volume_count": 0,
-      "runtime_state": "active"
+      "runtime_state": "ACTIVE",
+      "state_counts": {
+        "ACTIVE": 1,
+        "SCHEDULED": 0,
+        "STOPPED": 0,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "alloservix-web",
+          "state": "ACTIVE",
+          "kind": "web"
+        }
+      ]
     },
     {
       "app_id": "rent-car",
@@ -91,7 +206,26 @@
       "observed_on": "2026-12-02",
       "stopped": 0,
       "unattached_volume_count": 0,
-      "runtime_state": "active"
+      "runtime_state": "ACTIVE",
+      "state_counts": {
+        "ACTIVE": 2,
+        "SCHEDULED": 0,
+        "STOPPED": 0,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "Postgres",
+          "state": "ACTIVE",
+          "kind": "database"
+        },
+        {
+          "service": "fleetora-ocr-app",
+          "state": "ACTIVE",
+          "kind": "web"
+        }
+      ]
     },
     {
       "app_id": "pneu-mouhim",
@@ -106,7 +240,31 @@
       "observed_on": "2026-12-02",
       "stopped": 0,
       "unattached_volume_count": 1,
-      "runtime_state": "active"
+      "runtime_state": "ACTIVE",
+      "state_counts": {
+        "ACTIVE": 3,
+        "SCHEDULED": 0,
+        "STOPPED": 0,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "Postgres-ekYj",
+          "state": "ACTIVE",
+          "kind": "database"
+        },
+        {
+          "service": "PNEU-MOUHIM-Worker",
+          "state": "ACTIVE",
+          "kind": "worker"
+        },
+        {
+          "service": "Pneumatiques-MOUHIM",
+          "state": "ACTIVE",
+          "kind": "web"
+        }
+      ]
     },
     {
       "app_id": "rent-car",
@@ -121,14 +279,48 @@
       "observed_on": "2026-12-02",
       "stopped": 0,
       "unattached_volume_count": 0,
-      "runtime_state": "active"
+      "runtime_state": "ACTIVE",
+      "state_counts": {
+        "ACTIVE": 5,
+        "SCHEDULED": 0,
+        "STOPPED": 0,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "Rent-Client-App",
+          "state": "ACTIVE",
+          "kind": "web"
+        },
+        {
+          "service": "Postgres",
+          "state": "ACTIVE",
+          "kind": "database"
+        },
+        {
+          "service": "Rent-Client-Migrate",
+          "state": "ACTIVE",
+          "kind": "job"
+        },
+        {
+          "service": "Rent-Client-DB",
+          "state": "ACTIVE",
+          "kind": "database"
+        },
+        {
+          "service": "rent-car-app",
+          "state": "ACTIVE",
+          "kind": "web"
+        }
+      ]
     },
     {
       "app_id": "amanzine",
       "project_name": "spectacular-victory",
       "environment": "staging",
       "services": 2,
-      "successful": 2,
+      "successful": 0,
       "scheduled": 0,
       "volume_count": 2,
       "provisioned_volume_mb": 10000,
@@ -136,7 +328,26 @@
       "observed_on": "2026-12-02",
       "stopped": 2,
       "unattached_volume_count": 0,
-      "runtime_state": "stopped"
+      "runtime_state": "STOPPED",
+      "state_counts": {
+        "ACTIVE": 0,
+        "SCHEDULED": 0,
+        "STOPPED": 2,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "Postgres-rqCO",
+          "state": "STOPPED",
+          "kind": "database"
+        },
+        {
+          "service": "amanzine-staging",
+          "state": "STOPPED",
+          "kind": "web"
+        }
+      ]
     },
     {
       "app_id": "amanzine",
@@ -151,8 +362,42 @@
       "observed_on": "2026-12-02",
       "stopped": 0,
       "unattached_volume_count": 0,
-      "runtime_state": "active",
-      "notes": "production of amanzine2 (balanced-growth); unattached 500 MB volume in the separate production environment is listed in the cleanup record"
+      "runtime_state": "ACTIVE",
+      "notes": "production of amanzine2 (balanced-growth); unattached 500 MB volume in the separate production environment is listed in the cleanup record",
+      "state_counts": {
+        "ACTIVE": 2,
+        "SCHEDULED": 0,
+        "STOPPED": 0,
+        "FAILED": 0,
+        "UNKNOWN": 0
+      },
+      "service_states": [
+        {
+          "service": "Postgres",
+          "state": "ACTIVE",
+          "kind": "database"
+        },
+        {
+          "service": "balanced-growth",
+          "state": "ACTIVE",
+          "kind": "web"
+        }
+      ]
     }
-  ]
+  ],
+  "state_taxonomy": {
+    "ACTIVE": "latest deployment SUCCESS, long-running",
+    "SCHEDULED": "latest deployment SUCCESS with cron schedule",
+    "STOPPED": "active deployment removed by owner-approved action; service, volumes and data kept",
+    "FAILED": "latest deployment FAILED or CRASHED",
+    "UNKNOWN": "no deployment or unreadable"
+  },
+  "state_note": "'successful' is kept for backward compatibility and now counts only ACTIVE + SCHEDULED services at observation time; it is not a health claim. HTTP 404 from a stopped service is not healthy.",
+  "kind_taxonomy": {
+    "web": "long-running service",
+    "database": "Postgres",
+    "job": "one-shot migrate job (exits after run; ACTIVE means last run SUCCESS, not a running process)",
+    "cron": "scheduled job",
+    "worker": "background worker"
+  }
 }

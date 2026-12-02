@@ -30,6 +30,9 @@ Stop method: Railway `deploymentRemove` on the active deployment. Service, varia
 HTTP after the stop: NEXUS 307, alloservix.ma 302, Fleetora commercial 200, Fleetora legacy 200, PNEU pilot 302, PNEU staging 302, TIJARA 302, AMANZINE prod 200, OCR staging 200. Stopped targets return 404. AMANZINE prod deployment still SUCCESS.
 Note: public probes classify status < 500 as `reachable`, so the two stopped targets will show "reachable/404". The probe registry was not edited (no count changes to hide drift); a follow-up should add an explicit `stopped` target state.
 
+### Registry state taxonomy (follow-up, same PR)
+`registry/resource-inventory.v1.json` now records per service `state` (ACTIVE / SCHEDULED / STOPPED / FAILED / UNKNOWN) and `kind` (web / database / job / cron / worker). `successful` counts only ACTIVE + SCHEDULED at observation time (was: past successful deployments). An HTTP 404 from a STOPPED service must not be displayed as healthy; the display/probe code fix is owned by the PNEU-activation session as a separate PR stacked on this one (coordination 2026-12-02), not in this PR.
+
 ## 4. Before / after (estimate)
 | | Avg memory | Est. monthly RAM |
 |---|---|---|
