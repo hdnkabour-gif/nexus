@@ -54,3 +54,24 @@ test('Other application target measurements cannot contaminate an app state',()=
  const x=scopeHttp(appA,[observation('amanzine','staging','amanzine-staging.example.invalid','unreachable')],known,now);
  assert.equal(x.status,'unknown');
 });
+
+test('HTTP 404 is an HTTP error, including rows saved earlier as reachable',()=>{
+ const legacy404={...observation('pneu-mouhim','production','pneu.example.invalid','reachable'),status_code:404};
+ const x=scopeHttp(appA,[legacy404,observation('pneu-mouhim','staging','pneu-staging.example.invalid','reachable')],known,now);
+ assert.equal(x.status,'critical');
+ assert.equal(x.httpErrors,1);
+ assert.equal(x.sources.find(s=>s.host==='pneu.example.invalid').verdict.kind,'error');
+});
+test('Intentionally STOPPED environments show as stopped, not healthy, not an error, not hidden',()=>{
+ const stoppedTargets=known.map(t=>t.app_id==='amanzine'?{...t,runtime_state:'STOPPED'}:t);
+ const off={...observation('amanzine','staging','amanzine-staging.example.invalid','unreachable'),status_code:404};
+ const x=scopeHttp(appC,[off],stoppedTargets,now);
+ assert.equal(x.status,'not_connected');
+ assert.equal(x.httpErrors,0);
+ assert.equal(x.stopped,1);
+ assert.equal(x.sources[0].verdict.label,'متوقف عمداً');
+ const s=summarizeHttpPortfolio([appC],[off],stoppedTargets,now);
+ assert.equal(s.httpErrors,0);assert.equal(s.stopped,1);
+ const alive=scopeHttp(appC,[{...off,state:'reachable',status_code:200}],stoppedTargets,now);
+ assert.equal(alive.sources[0].verdict.tone,'warning');
+});
