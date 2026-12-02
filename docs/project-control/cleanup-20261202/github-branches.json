@@ -1,0 +1,2839 @@
+{
+ "schema_version": 1,
+ "observed_on": "2026-12-02",
+ "rule": "KEEP = default, Railway-linked (any recent deployment) or open-PR head; DELETE-CANDIDATE = 0 commits ahead of default; ARCHIVE-REVIEW = unmerged and last commit before 2026-11-15. Nothing deleted.",
+ "branches": [
+  {
+   "repo": "nexus",
+   "branch": "chore/ci-actionlint-syntax-only-20261122",
+   "ahead_of_default": 1,
+   "last_commit": "66",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "chore/dependabot-actions-pr-only-20261122",
+   "ahead_of_default": 1,
+   "last_commit": "66",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "design/nexus-control-plane-v1",
+   "ahead_of_default": 6,
+   "last_commit": "77",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "docs/commercial-infra-readiness-20261120",
+   "ahead_of_default": 6,
+   "last_commit": "66",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "docs/first-deployment-evidence-20261117",
+   "ahead_of_default": 1,
+   "last_commit": "74",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "docs/initial-db-and-public-probes-evidence",
+   "ahead_of_default": 2,
+   "last_commit": "70",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "docs/pilot-acceptance-scenarios-v1-20261120",
+   "ahead_of_default": 2,
+   "last_commit": "66",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "docs/portfolio-baseline-v1-20261120",
+   "ahead_of_default": 2,
+   "last_commit": "66",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "docs/project-control-v1",
+   "ahead_of_default": 4,
+   "last_commit": "66",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/command-os-v1-real-dashboard",
+   "ahead_of_default": 2,
+   "last_commit": "67",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/first-live-nexus-console",
+   "ahead_of_default": 2,
+   "last_commit": "75",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/knowledge-center-v1",
+   "ahead_of_default": 9,
+   "last_commit": "65",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/knowledge-center-v2",
+   "ahead_of_default": 14,
+   "last_commit": "64",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/knowledge-persistence-v3",
+   "ahead_of_default": 0,
+   "last_commit": "50",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/nexus-persistent-owner-core",
+   "ahead_of_default": 2,
+   "last_commit": "72",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/observability-connectors-recovery-foundation",
+   "ahead_of_default": 2,
+   "last_commit": "76",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/owner-username-and-railway-settings",
+   "ahead_of_default": 1,
+   "last_commit": "73",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/public-http-reachability-monitor",
+   "ahead_of_default": 6,
+   "last_commit": "71",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "feat/v4-live-control-20261201",
+   "ahead_of_default": 25,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "fix/knowledge-github-budget-privileges",
+   "ahead_of_default": 0,
+   "last_commit": "47",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "fix/knowledge-sync-orphan-receipt",
+   "ahead_of_default": 0,
+   "last_commit": "48",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "fix/mobile-login-signed-csrf",
+   "ahead_of_default": 2,
+   "last_commit": "68",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "fix/owner-login-railway-origin-and-feedback",
+   "ahead_of_default": 2,
+   "last_commit": "69",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "prep/client-brevo-release-plan-20261130",
+   "ahead_of_default": 0,
+   "last_commit": "47",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "prep/cloud-live-drill-20261201",
+   "ahead_of_default": 10,
+   "last_commit": "36",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "prep/fleetora-railway-startup-20261201",
+   "ahead_of_default": 2,
+   "last_commit": "32",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "prep/live-provider-safety-20261201",
+   "ahead_of_default": 0,
+   "last_commit": "37",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "prep/nexus-backup-20261201",
+   "ahead_of_default": 0,
+   "last_commit": "6",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "prep/nexus-v3-runtime-role-20261201",
+   "ahead_of_default": 0,
+   "last_commit": "2",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "release/gate-evidence-20261120",
+   "ahead_of_default": 0,
+   "last_commit": "36",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "release/nexus-commercial-20261201",
+   "ahead_of_default": 0,
+   "last_commit": "1",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "release/nexus-v3-rc-20261125",
+   "ahead_of_default": 0,
+   "last_commit": "44",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "nexus",
+   "branch": "test/pilot-diagnostics-run-v1-20261120",
+   "ahead_of_default": 3,
+   "last_commit": "66",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/admin-recovery-reset",
+   "ahead_of_default": 1,
+   "last_commit": "797",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase1",
+   "ahead_of_default": 0,
+   "last_commit": "603",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase2",
+   "ahead_of_default": 0,
+   "last_commit": "594",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase3",
+   "ahead_of_default": 0,
+   "last_commit": "583",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase4",
+   "ahead_of_default": 0,
+   "last_commit": "571",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase5",
+   "ahead_of_default": 0,
+   "last_commit": "565",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase6",
+   "ahead_of_default": 0,
+   "last_commit": "559",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase7",
+   "ahead_of_default": 0,
+   "last_commit": "554",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase8",
+   "ahead_of_default": 0,
+   "last_commit": "548",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase9",
+   "ahead_of_default": 0,
+   "last_commit": "540",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/architecture-hardening-phase10",
+   "ahead_of_default": 0,
+   "last_commit": "532",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/batch8-360-grille-centrale",
+   "ahead_of_default": 0,
+   "last_commit": "628",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/central-inventory-replace",
+   "ahead_of_default": 0,
+   "last_commit": "719",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/connectivity-continuity-20260814",
+   "ahead_of_default": 0,
+   "last_commit": "788",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/device-knowledge-20260814",
+   "ahead_of_default": 1,
+   "last_commit": "794",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-image-coverage-20260917",
+   "ahead_of_default": 0,
+   "last_commit": "26",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-image-coverage-batch1-current",
+   "ahead_of_default": 1,
+   "last_commit": "26",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-image-coverage-batch1",
+   "ahead_of_default": 1,
+   "last_commit": "703",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-image-coverage-batch2",
+   "ahead_of_default": 0,
+   "last_commit": "691",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-image-coverage-batch3",
+   "ahead_of_default": 0,
+   "last_commit": "684",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-image-coverage-batch4",
+   "ahead_of_default": 0,
+   "last_commit": "677",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-image-coverage-batch5",
+   "ahead_of_default": 0,
+   "last_commit": "666",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-image-coverage-batch6",
+   "ahead_of_default": 0,
+   "last_commit": "649",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-image-coverage-batch7",
+   "ahead_of_default": 0,
+   "last_commit": "639",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/equipment-images-system",
+   "ahead_of_default": 0,
+   "last_commit": "710",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/field-evidence-intake-phase15",
+   "ahead_of_default": 0,
+   "last_commit": "445",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/field-evidence-phase11",
+   "ahead_of_default": 0,
+   "last_commit": "524",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/field-evidence-phase12-clean",
+   "ahead_of_default": 0,
+   "last_commit": "521",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/field-evidence-phase12",
+   "ahead_of_default": 0,
+   "last_commit": "472",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/fix-360-media-grille-topology",
+   "ahead_of_default": 0,
+   "last_commit": "618",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/fix-refresh-dialog-cache",
+   "ahead_of_default": 0,
+   "last_commit": "738",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/grille-centrale-harris-candidate",
+   "ahead_of_default": 0,
+   "last_commit": "625",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/grille-centrale-v5",
+   "ahead_of_default": 1,
+   "last_commit": "798",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/grille-documented-map-phase13",
+   "ahead_of_default": 0,
+   "last_commit": "460",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/grille-physical-architecture-phase13",
+   "ahead_of_default": 0,
+   "last_commit": "467",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/inventory-deploy-diagnostics",
+   "ahead_of_default": 0,
+   "last_commit": "731",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/map-digital-twin-phase18",
+   "ahead_of_default": 0,
+   "last_commit": "398",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/media-linkage-post-import",
+   "ahead_of_default": 0,
+   "last_commit": "658",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/media-visibility-hardening",
+   "ahead_of_default": 0,
+   "last_commit": "660",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/phase19-platform-coherence",
+   "ahead_of_default": 30,
+   "last_commit": "397",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/phase20-splash-header-clarity",
+   "ahead_of_default": 0,
+   "last_commit": "392",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/phase21-mobile-contract",
+   "ahead_of_default": 0,
+   "last_commit": "376",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/phase22-wall-integration",
+   "ahead_of_default": 0,
+   "last_commit": "357",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/phase23-permission-contract",
+   "ahead_of_default": 0,
+   "last_commit": "348",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/phase24-runtime-corrections",
+   "ahead_of_default": 24,
+   "last_commit": "347",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/phase24-runtime-corrections-checkpoint",
+   "ahead_of_default": 21,
+   "last_commit": "347",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/phase24-runtime-corrections-temp",
+   "ahead_of_default": 21,
+   "last_commit": "347",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/phase24-runtime-seed-contract",
+   "ahead_of_default": 0,
+   "last_commit": "347",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/pre-regie-car-readiness-phase14",
+   "ahead_of_default": 0,
+   "last_commit": "454",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/regie-car-inventory-phase16",
+   "ahead_of_default": 0,
+   "last_commit": "438",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/regie-car-prephoto-phase17",
+   "ahead_of_default": 0,
+   "last_commit": "430",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/service-requests-20260814",
+   "ahead_of_default": 1,
+   "last_commit": "795",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/source-walls-audit",
+   "ahead_of_default": 0,
+   "last_commit": "948",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "agent/ui-stabilization-20260814",
+   "ahead_of_default": 1,
+   "last_commit": "796",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "audit/verification-complete-2026-08-21",
+   "ahead_of_default": 2,
+   "last_commit": "257",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-app-dialogs-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "894",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-central-routing-knowledge-20260813",
+   "ahead_of_default": 0,
+   "last_commit": "864",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-central-sync-mapfit-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "906",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-equipment-internals-patch-20260814",
+   "ahead_of_default": 0,
+   "last_commit": "855",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-equipment-knowledge-20260813",
+   "ahead_of_default": 0,
+   "last_commit": "876",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-kb-excel-photo-expansion-20260813",
+   "ahead_of_default": 0,
+   "last_commit": "872",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-location-ux-20260813",
+   "ahead_of_default": 0,
+   "last_commit": "881",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-logout-updatefix-20260813",
+   "ahead_of_default": 0,
+   "last_commit": "856",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-map-v2-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "898",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-multirelations-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "911",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-operations-suite-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "886",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-room-delete-fix-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "890",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-security-phase0a-20260814",
+   "ahead_of_default": 0,
+   "last_commit": "840",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-signal-flow-core-20260813",
+   "ahead_of_default": 0,
+   "last_commit": "860",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/before-user-index-sync-fix-20260814",
+   "ahead_of_default": 0,
+   "last_commit": "849",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/broadcast-ports-cables-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "915",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/pre-admin-recovery-20260814",
+   "ahead_of_default": 0,
+   "last_commit": "797",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/pre-device-knowledge-20260814",
+   "ahead_of_default": 0,
+   "last_commit": "794",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/pre-final-integration-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "946",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/pre-grille-v5-20260814",
+   "ahead_of_default": 0,
+   "last_commit": "798",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/pre-service-requests-20260814",
+   "ahead_of_default": 0,
+   "last_commit": "795",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/pre-ui-stabilization-20260814",
+   "ahead_of_default": 0,
+   "last_commit": "796",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/ui-before-final-tune-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "931",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/ui-before-mockup-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "932",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/ui-before-quickactions-20260812",
+   "ahead_of_default": 1,
+   "last_commit": "922",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "backup/ui-before-sections-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "928",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/access-leak-bundle-01",
+   "ahead_of_default": 0,
+   "last_commit": "202",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/access-leak-seeds-01",
+   "ahead_of_default": 0,
+   "last_commit": "205",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/access-map-fail-closed-01",
+   "ahead_of_default": 0,
+   "last_commit": "206",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/app-shell-french-ui-wpozvg",
+   "ahead_of_default": 2,
+   "last_commit": "201",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/batch-b-concurrence",
+   "ahead_of_default": 0,
+   "last_commit": "246",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/batch-c-snapshot-ui-invalidation",
+   "ahead_of_default": 0,
+   "last_commit": "234",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/chef-role-access-control-kl15xh",
+   "ahead_of_default": 15,
+   "last_commit": "257",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/data-auth-01-baie-room-equipment",
+   "ahead_of_default": 0,
+   "last_commit": "232",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/demo-auth-01-candidate",
+   "ahead_of_default": 0,
+   "last_commit": "228",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/demo-auth-01-candidate-2",
+   "ahead_of_default": 0,
+   "last_commit": "228",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/demo-auth-01-final-log-fix",
+   "ahead_of_default": 0,
+   "last_commit": "228",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/demo-auth-01",
+   "ahead_of_default": 0,
+   "last_commit": "229",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/locations-atomicity-orphan-y074su",
+   "ahead_of_default": 0,
+   "last_commit": "78",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/lot-a-roles-canoniques",
+   "ahead_of_default": 0,
+   "last_commit": "252",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/loving-bohr-v0483a",
+   "ahead_of_default": 1,
+   "last_commit": "28",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/pr-157-zone-security-gate-0trre6",
+   "ahead_of_default": 0,
+   "last_commit": "158",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/review-pr-9-tech-platform-bsl9nj",
+   "ahead_of_default": 1,
+   "last_commit": "743",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/screen-diag-tech-01-zw3w5n",
+   "ahead_of_default": 0,
+   "last_commit": "217",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/settings-read-mutate-01",
+   "ahead_of_default": 0,
+   "last_commit": "215",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/settings-revision-01",
+   "ahead_of_default": 0,
+   "last_commit": "213",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/sync-queue-double-push-01-m6uhgo",
+   "ahead_of_default": 0,
+   "last_commit": "210",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/techui-01",
+   "ahead_of_default": 0,
+   "last_commit": "220",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/tv-platform-audit-ucvwxo",
+   "ahead_of_default": 1,
+   "last_commit": "270",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/ui-polish-01-account2",
+   "ahead_of_default": 0,
+   "last_commit": "227",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/ui-polish-01-p0-candidate",
+   "ahead_of_default": 0,
+   "last_commit": "224",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/ui-polish-01",
+   "ahead_of_default": 3,
+   "last_commit": "226",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/write-01-bootstrap-loop",
+   "ahead_of_default": 0,
+   "last_commit": "240",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/write-02-global-residual",
+   "ahead_of_default": 0,
+   "last_commit": "238",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "claude/2m-tech-platform-audit-h9irfe",
+   "ahead_of_default": 1,
+   "last_commit": "840",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "codex/access-leak-bundle-residue-01",
+   "ahead_of_default": 0,
+   "last_commit": "189",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "codex/audit-et-consolidation-des-versions-2m-tech",
+   "ahead_of_default": 1,
+   "last_commit": "951",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "docs/project-control-v1",
+   "ahead_of_default": 1,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "exploitation-qr-pilote-batch",
+   "ahead_of_default": 0,
+   "last_commit": "39",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "feat/map-cables-fiche360-meeting",
+   "ahead_of_default": 0,
+   "last_commit": "54",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "feature/carte-final-p0",
+   "ahead_of_default": 0,
+   "last_commit": "153",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/equip-360-no-write",
+   "ahead_of_default": 0,
+   "last_commit": "151",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/equip-360-nowrite-p0",
+   "ahead_of_default": 0,
+   "last_commit": "134",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/grille-canonical-p0",
+   "ahead_of_default": 0,
+   "last_commit": "125",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/map-close-fiche360-p0",
+   "ahead_of_default": 0,
+   "last_commit": "19",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/map-data-safety-meeting-p0",
+   "ahead_of_default": 0,
+   "last_commit": "71",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/meeting-stabilization-batch1",
+   "ahead_of_default": 0,
+   "last_commit": "48",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/procedures-pilot-contrast",
+   "ahead_of_default": 0,
+   "last_commit": "149",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/security-public-operational-data-a5",
+   "ahead_of_default": 0,
+   "last_commit": "14",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/security-responsibleid-p0",
+   "ahead_of_default": 0,
+   "last_commit": "24",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/security-syncqueue-credentials-b4",
+   "ahead_of_default": 0,
+   "last_commit": "8",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/startup-sync-98-a01",
+   "ahead_of_default": 0,
+   "last_commit": "121",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/startup-sync-98-final",
+   "ahead_of_default": 0,
+   "last_commit": "106",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/sync-convergence-p0",
+   "ahead_of_default": 2,
+   "last_commit": "147",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/sync-idle-loop",
+   "ahead_of_default": 6,
+   "last_commit": "148",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/sync-p0-final-integration",
+   "ahead_of_default": 0,
+   "last_commit": "137",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/sync-residual-p0-b",
+   "ahead_of_default": 4,
+   "last_commit": "146",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/sync-residual-p0",
+   "ahead_of_default": 0,
+   "last_commit": "139",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/user-index-sync-collision",
+   "ahead_of_default": 13,
+   "last_commit": "849",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "fix/zone-discovery-a02",
+   "ahead_of_default": 0,
+   "last_commit": "121",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "gate/sync-reconcile-idle-164",
+   "ahead_of_default": 0,
+   "last_commit": "118",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "handoff/meeting-state-2026-09-16",
+   "ahead_of_default": 36,
+   "last_commit": "28",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "integration/final-main-20260812",
+   "ahead_of_default": 0,
+   "last_commit": "942",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "meeting-ux-hardening",
+   "ahead_of_default": 2,
+   "last_commit": "29",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "noop",
+   "ahead_of_default": 0,
+   "last_commit": "347",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "preview/pilote-technique-ui",
+   "ahead_of_default": 0,
+   "last_commit": "164",
+   "class": "KEEP",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/pre-access-leak-bundle-2026-08-30-1126",
+   "ahead_of_default": 0,
+   "last_commit": "205",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/pre-access-map-fail-closed-2026-08-29-0910",
+   "ahead_of_default": 0,
+   "last_commit": "209",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/premerge-demo-auth-2026-08-24",
+   "ahead_of_default": 0,
+   "last_commit": "231",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-2026-08-22-0601",
+   "ahead_of_default": 0,
+   "last_commit": "248",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-access-leak-bundle-candidate-2026-08-30",
+   "ahead_of_default": 0,
+   "last_commit": "202",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-batch-b-2026-08-22-0744",
+   "ahead_of_default": 0,
+   "last_commit": "241",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-batch-c-2026-08-23-1905",
+   "ahead_of_default": 0,
+   "last_commit": "233",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-data-auth-2026-08-24-1215",
+   "ahead_of_default": 0,
+   "last_commit": "231",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-demo-auth-2026-08-24-2053",
+   "ahead_of_default": 0,
+   "last_commit": "227",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-screen-diag-tech-2026-08-26-1507",
+   "ahead_of_default": 0,
+   "last_commit": "216",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-settings-read-mutate-2026-08-26-2028",
+   "ahead_of_default": 0,
+   "last_commit": "214",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-settings-read-mutate-base-19446e3",
+   "ahead_of_default": 0,
+   "last_commit": "216",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-settings-revision-2026-08-27-1458",
+   "ahead_of_default": 0,
+   "last_commit": "212",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-sync-queue-double-push-2026-08-27-2134",
+   "ahead_of_default": 0,
+   "last_commit": "209",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-techui-2026-08-26-1153",
+   "ahead_of_default": 0,
+   "last_commit": "219",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-ui-polish-p0-2026-08-25-1207",
+   "ahead_of_default": 0,
+   "last_commit": "223",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-write01-2026-08-22-1831",
+   "ahead_of_default": 0,
+   "last_commit": "239",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "release/verified-write02-2026-08-22-2219",
+   "ahead_of_default": 0,
+   "last_commit": "237",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "replay/meeting-ux-hardening-after-b4",
+   "ahead_of_default": 0,
+   "last_commit": "1",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "security/screen-group-zone-01",
+   "ahead_of_default": 0,
+   "last_commit": "161",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "security/screen-issues-catalog-01",
+   "ahead_of_default": 0,
+   "last_commit": "184",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "security/sec-01-field-evidence-containment",
+   "ahead_of_default": 0,
+   "last_commit": "187",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Tech-Platform-",
+   "branch": "test/equip-360-nowrite-regie-ci",
+   "ahead_of_default": 0,
+   "last_commit": "123",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": true
+  },
+  {
+   "repo": "Nexora",
+   "branch": "docs/project-control-v1",
+   "ahead_of_default": 1,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Nexora",
+   "branch": "feat/clinical-ux-care-network",
+   "ahead_of_default": 6,
+   "last_commit": "1",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Nexora",
+   "branch": "feat/interactive-railway-demo",
+   "ahead_of_default": 1,
+   "last_commit": "2",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Nexora",
+   "branch": "foundation/phase-0-architecture",
+   "ahead_of_default": 4,
+   "last_commit": "3",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "audit/dependency-advisories-20261113",
+   "ahead_of_default": 0,
+   "last_commit": "103",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "chore/ci-actionlint-readonly-20261122",
+   "ahead_of_default": 0,
+   "last_commit": "1",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "docs/manager-acceptance-37",
+   "ahead_of_default": 6,
+   "last_commit": "2",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "docs/project-control-v1",
+   "ahead_of_default": 1,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/adaptive-ocr-vehicle-contract-review-20261113",
+   "ahead_of_default": 26,
+   "last_commit": "95",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/app-foundation-slice-1",
+   "ahead_of_default": 0,
+   "last_commit": "250",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/audit-fixes-p0",
+   "ahead_of_default": 0,
+   "last_commit": "241",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/audited-customer-link-merge-20261113",
+   "ahead_of_default": 0,
+   "last_commit": "175",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/branded-ui-late-fees",
+   "ahead_of_default": 0,
+   "last_commit": "242",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/customer-document-batch-20261113",
+   "ahead_of_default": 4,
+   "last_commit": "218",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/jmr-agenda-experience-20261118",
+   "ahead_of_default": 46,
+   "last_commit": "21",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/jmr-brand-splash-20261118",
+   "ahead_of_default": 0,
+   "last_commit": "22",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/jmr-raster-brand-20261119",
+   "ahead_of_default": 0,
+   "last_commit": "5",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/local-ocr-document-review-20261113",
+   "ahead_of_default": 0,
+   "last_commit": "144",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/manager-intake-document-review-20261113",
+   "ahead_of_default": 14,
+   "last_commit": "96",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/ocr-framing-mrz-td1",
+   "ahead_of_default": 0,
+   "last_commit": "89",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/railway-ocr-multilingual-runtime-20261113",
+   "ahead_of_default": 0,
+   "last_commit": "120",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/secure-customer-intake-foundation-20261113",
+   "ahead_of_default": 0,
+   "last_commit": "197",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/slice-2a-fleet",
+   "ahead_of_default": 0,
+   "last_commit": "239",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/slice-2b-documents",
+   "ahead_of_default": 0,
+   "last_commit": "242",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/slice-2c-customers",
+   "ahead_of_default": 0,
+   "last_commit": "242",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/slice-3-reservations",
+   "ahead_of_default": 0,
+   "last_commit": "242",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/slice-4-contracts",
+   "ahead_of_default": 0,
+   "last_commit": "242",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/slice-5-cash-maintenance",
+   "ahead_of_default": 0,
+   "last_commit": "240",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/vehicle-catalog-phase1-v12",
+   "ahead_of_default": 0,
+   "last_commit": "219",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feat/vehicle-dashboard-ci-docs",
+   "ahead_of_default": 0,
+   "last_commit": "237",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "feature/infractions-manual-mvp-issue30-20261118",
+   "ahead_of_default": 0,
+   "last_commit": "36",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/auto-migrate-on-start",
+   "ahead_of_default": 0,
+   "last_commit": "239",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/cash-refund-direction-37",
+   "ahead_of_default": 5,
+   "last_commit": "2",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/concurrent-upload-dedup-20261113",
+   "ahead_of_default": 3,
+   "last_commit": "218",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/deep-audit-schema-integrity-20261113",
+   "ahead_of_default": 3,
+   "last_commit": "218",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/dev-advisories-missing-files",
+   "ahead_of_default": 0,
+   "last_commit": "90",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/jmr-cinematic-agenda-mobile-20261119",
+   "ahead_of_default": 7,
+   "last_commit": "4",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/jmr-original-assets-splash-20261120",
+   "ahead_of_default": 7,
+   "last_commit": "3",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/ocr-document-review-clarity-20261113",
+   "ahead_of_default": 0,
+   "last_commit": "97",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/offsite-backup-restore",
+   "ahead_of_default": 0,
+   "last_commit": "86",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/pg-client-tools-backup-20261113",
+   "ahead_of_default": 0,
+   "last_commit": "111",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/rc03-partial-rental-refund-26",
+   "ahead_of_default": 3,
+   "last_commit": "2",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/receipt-upload-claims-rc04-20261118",
+   "ahead_of_default": 0,
+   "last_commit": "58",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/release-migration-boot-backup-schedule",
+   "ahead_of_default": 9,
+   "last_commit": "2",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/slice-1-hardening-ci",
+   "ahead_of_default": 0,
+   "last_commit": "248",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/slice-1-review",
+   "ahead_of_default": 0,
+   "last_commit": "249",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/storage-health-probe-20261113",
+   "ahead_of_default": 5,
+   "last_commit": "218",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "fix/storage-readiness-20261201",
+   "ahead_of_default": 18,
+   "last_commit": "2",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "integration/deep-audit-fixes-20261113",
+   "ahead_of_default": 0,
+   "last_commit": "217",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "integration/rent-car-pr24-after-23-20261118",
+   "ahead_of_default": 0,
+   "last_commit": "80",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "integration/rent-car-pr25-after-24-20261118",
+   "ahead_of_default": 0,
+   "last_commit": "72",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "release/rent-car-rc-20261125",
+   "ahead_of_default": 19,
+   "last_commit": "2",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "setup/project-foundation",
+   "ahead_of_default": 0,
+   "last_commit": "260",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "setup/repo-hygiene",
+   "ahead_of_default": 0,
+   "last_commit": "252",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "rent-car-app",
+   "branch": "test/prod-readonly-validation-20261113",
+   "ahead_of_default": 4,
+   "last_commit": "119",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "audit/reference-workbook-quality",
+   "ahead_of_default": 14,
+   "last_commit": "56",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "build/scheduler-in-web",
+   "ahead_of_default": 0,
+   "last_commit": "97",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "chore/ci-actionlint-readonly-20261122",
+   "ahead_of_default": 1,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "claude/sleepy-hopper-ei2670",
+   "ahead_of_default": 4,
+   "last_commit": "23",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "docs/cahier-v1-2",
+   "ahead_of_default": 0,
+   "last_commit": "65",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "docs/durable-storage-plan-29",
+   "ahead_of_default": 13,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "docs/phase-3-decisions",
+   "ahead_of_default": 0,
+   "last_commit": "66",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "docs/project-control-v1",
+   "ahead_of_default": 1,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "docs/reference-catalogue-foundation",
+   "ahead_of_default": 5,
+   "last_commit": "56",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "docs/v1.1-structure",
+   "ahead_of_default": 0,
+   "last_commit": "111",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/catalogue-images",
+   "ahead_of_default": 6,
+   "last_commit": "56",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/chinese-market-vehicle-catalogue",
+   "ahead_of_default": 27,
+   "last_commit": "56",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/owner-bootstrap-from-env",
+   "ahead_of_default": 0,
+   "last_commit": "98",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/owner-two-factor",
+   "ahead_of_default": 0,
+   "last_commit": "77",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/phase-1-foundations",
+   "ahead_of_default": 0,
+   "last_commit": "100",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/phase-2-catalog-stock",
+   "ahead_of_default": 0,
+   "last_commit": "78",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/phase-3a-sales",
+   "ahead_of_default": 0,
+   "last_commit": "63",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/phase-3b-documents",
+   "ahead_of_default": 0,
+   "last_commit": "61",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/reference-brands",
+   "ahead_of_default": 0,
+   "last_commit": "76",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/reference-workbook-extraction",
+   "ahead_of_default": 9,
+   "last_commit": "56",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/staging-demo-data",
+   "ahead_of_default": 1,
+   "last_commit": "22",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/tyre-oil-reference-catalogues",
+   "ahead_of_default": 19,
+   "last_commit": "54",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "feat/vehicles-compatibilities",
+   "ahead_of_default": 0,
+   "last_commit": "69",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/accept-zip-xlsx",
+   "ahead_of_default": 0,
+   "last_commit": "67",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/backup-reliability",
+   "ahead_of_default": 0,
+   "last_commit": "7",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/cash-day-close-race-17",
+   "ahead_of_default": 5,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/composer-security-20261130",
+   "ahead_of_default": 40,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/concurrent-credit-ceiling-18",
+   "ahead_of_default": 1,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/customer-global-search-20261201",
+   "ahead_of_default": 43,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/durable-private-documents-29",
+   "ahead_of_default": 13,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/go-live-audit-numbering-20261117",
+   "ahead_of_default": 0,
+   "last_commit": "3",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/go-live-complete-strict-audit",
+   "ahead_of_default": 0,
+   "last_commit": "1",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/import-button-everywhere",
+   "ahead_of_default": 0,
+   "last_commit": "68",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/invoice-numbering-gate-20",
+   "ahead_of_default": 19,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/opening-balance-atomic-19",
+   "ahead_of_default": 9,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/private-expense-photos",
+   "ahead_of_default": 8,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/r2-head-size-20261201",
+   "ahead_of_default": 47,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/receipt-idempotency-21",
+   "ahead_of_default": 3,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/sale-voucher-issued-invoices",
+   "ahead_of_default": 5,
+   "last_commit": "23",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "fix/storage-link",
+   "ahead_of_default": 1,
+   "last_commit": "22",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "prep/brevo-https-hobby-20261130",
+   "ahead_of_default": 39,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "release/mouhim-safe-backups-20261117",
+   "ahead_of_default": 0,
+   "last_commit": "6",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "release/pneu-rc-20261123",
+   "ahead_of_default": 9,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "release/pneu-rc-20261125",
+   "ahead_of_default": 48,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Pneumatiques-MOUHIM",
+   "branch": "staging/integration",
+   "ahead_of_default": 0,
+   "last_commit": "6",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "astra/19-shop-modules",
+   "ahead_of_default": 1,
+   "last_commit": "2",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "astra/20-merchant-privacy",
+   "ahead_of_default": 6,
+   "last_commit": "1",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "chore/privacy-and-gaps",
+   "ahead_of_default": 23,
+   "last_commit": "12",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "claude/19-shop-modules",
+   "ahead_of_default": 6,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "docs/project-control-v1",
+   "ahead_of_default": 16,
+   "last_commit": "2",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/atayib-pilot-self-owner-20261123",
+   "ahead_of_default": 7,
+   "last_commit": "14",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/auth-api",
+   "ahead_of_default": 0,
+   "last_commit": "29",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/d1-order-inbox",
+   "ahead_of_default": 2,
+   "last_commit": "3",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/d2-public-menu",
+   "ahead_of_default": 3,
+   "last_commit": "2",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/integrate-workshop-after-grill",
+   "ahead_of_default": 11,
+   "last_commit": "10",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/phase-b-grill-ops-20261123",
+   "ahead_of_default": 18,
+   "last_commit": "11",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/phase-c-workshop-20261123",
+   "ahead_of_default": 15,
+   "last_commit": "11",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/platform-plans-suspension-limits",
+   "ahead_of_default": 19,
+   "last_commit": "9",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/platform-shop-separation",
+   "ahead_of_default": 4,
+   "last_commit": "6",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/prototype-core",
+   "ahead_of_default": 0,
+   "last_commit": "30",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/receiving-warranty-vehicles",
+   "ahead_of_default": 5,
+   "last_commit": "7",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/support-access",
+   "ahead_of_default": 2,
+   "last_commit": "5",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/ui-and-hardening",
+   "ahead_of_default": 0,
+   "last_commit": "15",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "feat/ui-v2-shell-onboarding-20261123",
+   "ahead_of_default": 10,
+   "last_commit": "14",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "fix/grill-workshop-integrity",
+   "ahead_of_default": 2,
+   "last_commit": "8",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "tijara-os",
+   "branch": "fix/mobile-long-text",
+   "ahead_of_default": 3,
+   "last_commit": "4",
+   "class": "KEEP (recent unmerged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "chore/ci-actionlint-isolated-20261122",
+   "ahead_of_default": 0,
+   "last_commit": "1",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "ci/railway-production-smoke-20261119",
+   "ahead_of_default": 3,
+   "last_commit": "103",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "design/moroccan-experience-v3",
+   "ahead_of_default": 6,
+   "last_commit": "118",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "docs/project-control-v1",
+   "ahead_of_default": 1,
+   "last_commit": "0",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/adaptive-journeys-v5",
+   "ahead_of_default": 5,
+   "last_commit": "116",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/admin-brain-monitoring",
+   "ahead_of_default": 0,
+   "last_commit": "95",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/admin-catalogue-workflow",
+   "ahead_of_default": 0,
+   "last_commit": "97",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/admin-ops-status",
+   "ahead_of_default": 0,
+   "last_commit": "98",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/admin-rbac-mfa",
+   "ahead_of_default": 0,
+   "last_commit": "99",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/approved-brand-mobile-first-20261120",
+   "ahead_of_default": 0,
+   "last_commit": "26",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/atelier-premium-v6",
+   "ahead_of_default": 5,
+   "last_commit": "115",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/constellation-premium-v9",
+   "ahead_of_default": 16,
+   "last_commit": "110",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/intent-field-visit-review-20261115",
+   "ahead_of_default": 2,
+   "last_commit": "108",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/requests-technicians-v10",
+   "ahead_of_default": 11,
+   "last_commit": "109",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/solution-lab-v4",
+   "ahead_of_default": 5,
+   "last_commit": "117",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/solution-navigator-v8",
+   "ahead_of_default": 10,
+   "last_commit": "111",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/team-notifications-31",
+   "ahead_of_default": 3,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feat/web-push-31",
+   "ahead_of_default": 8,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feature/admin-command-center-20261119",
+   "ahead_of_default": 9,
+   "last_commit": "102",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feature/brain-multilingual-voice-photo-v13",
+   "ahead_of_default": 13,
+   "last_commit": "104",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feature/intent-only-multiprovider-20261119",
+   "ahead_of_default": 11,
+   "last_commit": "106",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "feature/knowledge-studio-v11-20261119",
+   "ahead_of_default": 12,
+   "last_commit": "105",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/block-private-root-source-files",
+   "ahead_of_default": 3,
+   "last_commit": "107",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/brand-sector-csp-icons-browser-qa",
+   "ahead_of_default": 0,
+   "last_commit": "16",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/final-public-ux-legal-i18n-audit",
+   "ahead_of_default": 0,
+   "last_commit": "45",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/i18n-fr-ar-darija-en-public-ux",
+   "ahead_of_default": 0,
+   "last_commit": "68",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/launch-journey-domain-readiness",
+   "ahead_of_default": 7,
+   "last_commit": "108",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/public-contact-legal-seo-preflight",
+   "ahead_of_default": 0,
+   "last_commit": "7",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/request-intake-idempotency-31",
+   "ahead_of_default": 3,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/request-page-boot-error",
+   "ahead_of_default": 0,
+   "last_commit": "24",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/security-hardening-v14",
+   "ahead_of_default": 0,
+   "last_commit": "93",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/smoke-media-origin",
+   "ahead_of_default": 0,
+   "last_commit": "24",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "fix/test-tls-clock-20261122",
+   "ahead_of_default": 0,
+   "last_commit": "5",
+   "class": "DELETE-CANDIDATE (merged)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "release/alloservix-rc-20261125",
+   "ahead_of_default": 7,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "test/admin-v14-live-ui-smoke-20261119",
+   "ahead_of_default": 1,
+   "last_commit": "101",
+   "class": "ARCHIVE-REVIEW (unmerged, stale >2wk)",
+   "employer_owned": false
+  },
+  {
+   "repo": "Alloservix",
+   "branch": "test/request-intake-launch-gate-31",
+   "ahead_of_default": 1,
+   "last_commit": "0",
+   "class": "KEEP",
+   "employer_owned": false
+  }
+ ]
+}

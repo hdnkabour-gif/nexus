@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "classification": "redacted_operational_metadata",
+  "note": "No secret values. Restore with Railway deploymentRedeploy(removedDeploymentId) or serviceInstanceDeployV2(serviceId, environmentId, commitSha). Postgres-rqCO restores from its image; its volume was not touched.",
+  "stops": [
+    {
+      "at": "2026-12-02T00:27:39.258578Z",
+      "project": "NEXORA Demo",
+      "service": "nexora-web-demo",
+      "serviceId": "0edf3b20-1872-4328-b5de-1dcedbcba0dd",
+      "environment": "demo",
+      "environmentId": "33978650-a124-472a-93c0-bcc05b454834",
+      "removedDeploymentId": "de362bed-b4d2-401a-be50-24c4168d07b4",
+      "branch": "main",
+      "commitSha": "aed95a384acd102cbb0e8d52dc70b8a9c47068a2",
+      "result": "removed"
+    },
+    {
+      "at": "2026-12-02T00:27:52.884015Z",
+      "project": "spectacular-victory",
+      "service": "amanzine-staging",
+      "serviceId": "d62e980d-88ef-45a9-8bb9-6ee5a3109581",
+      "environment": "staging",
+      "environmentId": "8a8a6c17-5021-42ac-a15d-3e416d4c2971",
+      "removedDeploymentId": "8fabc86e-5ae4-4168-a005-19b3779913a8",
+      "branch": "main",
+      "commitSha": "4ff08a99d4949a8d543ea8a41528da0331e8dbfb",
+      "result": "removed"
+    },
+    {
+      "at": "2026-12-02T00:28:59.462694Z",
+      "project": "spectacular-victory",
+      "service": "Postgres-rqCO",
+      "serviceId": "87d61160-663d-4c08-8f80-b51693171255",
+      "environment": "staging",
+      "environmentId": "8a8a6c17-5021-42ac-a15d-3e416d4c2971",
+      "removedDeploymentId": "b2c9aadf-b6ba-4ea9-a97f-bb36e37ae2dc",
+      "branch": null,
+      "commitSha": null,
+      "result": "removed"
+    }
+  ]
+}
