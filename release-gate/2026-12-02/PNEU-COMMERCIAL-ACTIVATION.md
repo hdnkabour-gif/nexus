@@ -151,3 +151,26 @@ php artisan backup:monitor
 - record both here.
 
 **Then:** B.8 owner bootstrap (2FA, exact first invoice number), B.9 first scheduled backup and isolated restore, and B.10 restart check.
+
+## 9. Second pass (2026-12-02, after the owner's decisions)
+- **Live-drill path isolated.**
+  - Workflow `commercial-live-rehearsal.yml` set to **disabled_manually** at 01:13 UTC. This is reversible; no run can start.
+  - Its need is over:
+    - R2 for PNEU and Rent passed earlier (the `rent` job succeeded once);
+    - the PNEU mail proof moves to Railway (§8).
+  - Draft PR #37 stays open until the owner deletes the three environment secrets. Then it is closed, per the owner's order.
+- **The manual `\password` step is replaced by a job that needs no typed password.**
+  - It is modeled on the deployed Fleetora job.
+  - Files:
+    - `pneu/railway-client-bootstrap.php` (sha256 `aaf53d66…53df`);
+    - `pneu/railway-start-command.sh`;
+    - `pneu/test-railway-client-bootstrap.sh`.
+  - Rehearsal **34/34** on PostgreSQL 18 with image `641dcf1` (`pneu/results/railway-client-bootstrap-641dcf1.json`).
+  - The exact service configuration and the order are in `pneu/ACTIVATION-RUNBOOK.md`.
+- **Railway staged patch not touched.** The owner is editing the same patch (keys). The agent stages §2 of the runbook in one merge after the owner's five key steps.
+- **Owner key steps still open: 0/5.**
+  1. New Brevo key;
+  2. Key into Railway Web, with the Worker reference;
+  3. Delete the 3 GitHub drill secrets;
+  4. New R2 keys, one per bucket;
+  5. Verify the new keys **before** revoking any old R2 key. If one old R2 key is shared by PNEU and Fleetora, revoke it only after both apps pass with their replacement keys.

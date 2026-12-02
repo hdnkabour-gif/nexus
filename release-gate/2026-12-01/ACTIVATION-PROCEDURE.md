@@ -27,7 +27,11 @@
    - `PNEU-Client-Web` (`05b0690b`) and `PNEU-Client-Worker` (`e9b0e600`): `release/pneu-rc-20261125` at the approved commit.
    - **Connect `PNEU-Client-Migrate` (`cd88a2d1`)** to the same commit; it has no source today. Restart policy NEVER, no volume, no domain.
 2. **Database only:** start `PNEU-Client-DB` (`130cabbe`, `postgres:18`, volume). No other service yet.
-3. **Roles, once, as the bootstrap superuser.** Use a shell inside the DB service (`railway ssh`), never a public proxy.
+3. **Roles, once, as the bootstrap superuser.**
+   - **Superseded 2026-12-02.** The `PNEU-Client-Migrate` job now creates the roles and runs the migrations. It uses passwords that Railway generates, so nobody types one.
+   - See `../2026-12-02/pneu/ACTIVATION-RUNBOOK.md` (rehearsal 34/34).
+   - The manual path below stays only as a fallback.
+   - Use a shell inside the DB service (`railway ssh`), never a public proxy.
    - **Run** the SQL proven in `2026-11-30/pneu/roles-boot-pg18.sh` lines 21–29, with the client database name instead of `pneu`:
      - `pneu_owner` owns the database and the `public` schema;
      - `pneu_app` is LOGIN with DML only;
