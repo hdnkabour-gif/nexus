@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "classification": "redacted_resource_inventory",
-  "scope": "Dated connector snapshot of owner-authorized environments; provisioned storage, not consumed bytes, replicas or billing. Excludes employer environments. No current invoice or usage API connected.",
+  "scope": "Dated connector snapshot of owner-authorized environments; provisioned storage, not consumed bytes, replicas or billing. Excludes employer environments. No current invoice or usage API connected. 2026-12-02 refresh: live Railway listing; adds runtime_state, stopped (active deployment removed, service/volume/data kept) and unattached_volume_count. Employer (2M) environments remain excluded.",
   "records": [
     {
       "app_id": "tijara-os",
@@ -13,7 +13,10 @@
       "volume_count": 2,
       "provisioned_volume_mb": 10000,
       "pending_changes": 0,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 0,
+      "unattached_volume_count": 0,
+      "runtime_state": "active"
     },
     {
       "app_id": "nexus",
@@ -25,7 +28,10 @@
       "volume_count": 1,
       "provisioned_volume_mb": 5000,
       "pending_changes": 0,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 0,
+      "unattached_volume_count": 0,
+      "runtime_state": "active"
     },
     {
       "app_id": "pneu-mouhim",
@@ -37,7 +43,10 @@
       "volume_count": 2,
       "provisioned_volume_mb": 2048,
       "pending_changes": 0,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 0,
+      "unattached_volume_count": 0,
+      "runtime_state": "active"
     },
     {
       "app_id": "nexora",
@@ -49,7 +58,10 @@
       "volume_count": 0,
       "provisioned_volume_mb": 0,
       "pending_changes": 0,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 1,
+      "unattached_volume_count": 0,
+      "runtime_state": "stopped"
     },
     {
       "app_id": "alloservix",
@@ -61,7 +73,10 @@
       "volume_count": 1,
       "provisioned_volume_mb": 1024,
       "pending_changes": 0,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 0,
+      "unattached_volume_count": 0,
+      "runtime_state": "active"
     },
     {
       "app_id": "rent-car",
@@ -73,7 +88,10 @@
       "volume_count": 2,
       "provisioned_volume_mb": 5500,
       "pending_changes": 0,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 0,
+      "unattached_volume_count": 0,
+      "runtime_state": "active"
     },
     {
       "app_id": "pneu-mouhim",
@@ -82,10 +100,13 @@
       "services": 3,
       "successful": 3,
       "scheduled": 0,
-      "volume_count": 2,
-      "provisioned_volume_mb": 10000,
+      "volume_count": 3,
+      "provisioned_volume_mb": 11024,
       "pending_changes": 119,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 0,
+      "unattached_volume_count": 1,
+      "runtime_state": "active"
     },
     {
       "app_id": "rent-car",
@@ -97,7 +118,10 @@
       "volume_count": 4,
       "provisioned_volume_mb": 12048,
       "pending_changes": 0,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 0,
+      "unattached_volume_count": 0,
+      "runtime_state": "active"
     },
     {
       "app_id": "amanzine",
@@ -109,7 +133,10 @@
       "volume_count": 2,
       "provisioned_volume_mb": 10000,
       "pending_changes": 0,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 2,
+      "unattached_volume_count": 0,
+      "runtime_state": "stopped"
     },
     {
       "app_id": "amanzine",
@@ -121,7 +148,11 @@
       "volume_count": 1,
       "provisioned_volume_mb": 500,
       "pending_changes": 0,
-      "observed_on": "2026-12-01"
+      "observed_on": "2026-12-02",
+      "stopped": 0,
+      "unattached_volume_count": 0,
+      "runtime_state": "active",
+      "notes": "production of amanzine2 (balanced-growth); unattached 500 MB volume in the separate production environment is listed in the cleanup record"
     }
   ]
 }
