@@ -11,7 +11,11 @@
 
 ## A. Before either activation
 1. **Candidates:**
-   - PNEU: `release/pneu-rc-20261125` @ **`2437cc24cbe241398f299abaa1813c7bc2048009`** (final; #39 merged; CI ✅; browser check 23/23).
+   - PNEU: `release/pneu-rc-20261125` @ **`641dcf177b558b6af6417469a992cbb9daa64323`** (updated 2026-12-02).
+     - It is `2437cc2` plus #40 `CompatibleS3Adapter`: no migration and no UI change.
+     - CI `46764186046` ✅.
+     - Browser check 23/23, reused from `2437cc2`.
+     - Status and remaining owner actions: `../2026-12-02/PNEU-COMMERCIAL-ACTIVATION.md`.
    - Rent Car: `release/rent-car-rc-20261125` @ `267c44a`.
 2. **Live provider proof (owner-authorized, on the owner's machine, before any client data):**
    - PNEU: `2026-12-01/pneu/r2-roundtrip-brevo.sh` (hardened: exact 12-variable `ENV_FILE`, database identity, proxy isolation) in live mode, on a Linux host with native Docker, using an image built from `2437cc2`. Then **confirmation of receipt** of the e-mail carrying the token.
@@ -52,6 +56,11 @@
    - the Railway deployment commit is the approved commit;
    - in a Web shell, `php artisan app:go-live-audit` shows `Backup alert e-mail: PASS (configuration only…)`;
    - `--strict` passes only after step 8.
+   - **The one real test e-mail (added 2026-12-02):**
+     - run it now, before the first backup exists: `php artisan backup:monitor` in a Web shell;
+     - it sends exactly one "unhealthy backup" alert through Brevo;
+     - verify the message id in the Brevo log, and receipt in the mailbox;
+     - details: `../2026-12-02/PNEU-COMMERCIAL-ACTIVATION.md` §8.
 8. **Owner bootstrap:**
    - first login; **2FA is forced** (D-47);
    - **approve the exact first invoice number** (paper series + 1);
