@@ -31,6 +31,7 @@ evidence:
   - "CI_WORKFLOW: 18 commercial-live-rehearsal runs, logs scanned (counts only) => 0 leaked keys/addresses/headers, secrets masked, 0 artifacts"
   - "NAMED_TEST 2026-12-02: PNEU-Client-Migrate bootstrap job (no typed password) 40/40 on PostgreSQL 18 (exact PNEU-Client-DB host pin, placeholder rejection), image 641dcf1, results/railway-client-bootstrap-641dcf1.json"
   - "DEPLOYMENT_METADATA 2026-12-02 01:13Z: commercial-live-rehearsal.yml disabled_manually (reversible)"
+  - "DEPLOYMENT_METADATA 2026-12-02 ~01:40Z (cleanup session, read-only): PNEU-Client-DB 130cabbe postgres:18 not deployed; its staged volume pneu-client-pg18 af2b03fb is new and is NOT the pilot volume postgres-volume-j3T7 (Postgres-ekYj); Railway private DNS observed rent-client-db / postgres-ekyj, so the job pins pneu-client-db.railway.internal"
 reused_evidence:
   - "CI 46764186046 on 641dcf1 (533 passed, 1 skipped)"
   - "Browser check 23/23 on 2437cc2: delta 641dcf1 touches no UI"
