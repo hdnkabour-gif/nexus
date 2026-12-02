@@ -22,6 +22,20 @@ test('network error stays unknown, 502 is a HTTP failure, 401 proves response on
  assert.equal((await probeHttp(t,{fetchImpl:async()=>({status:502})})).state,'unreachable');
  assert.equal((await probeHttp(t,{fetchImpl:async()=>({status:401})})).state,'reachable');
 });
+test('HTTP 404/410 and other client errors are failures, never a reply of a healthy app; 429 is inconclusive',async()=>{
+ const t=publicProbeTargets()[0];
+ for(const status of [404,410,400,405])assert.equal((await probeHttp(t,{fetchImpl:async()=>({status})})).state,'unreachable',String(status));
+ assert.equal((await probeHttp(t,{fetchImpl:async()=>({status:403})})).state,'reachable');
+ assert.equal((await probeHttp(t,{fetchImpl:async()=>({status:429})})).state,'unknown');
+ assert.equal((await probeHttp(t,{fetchImpl:async()=>({status:200})})).state,'reachable');
+});
+test('targets carry the dated runtime state; intentionally stopped environments are marked STOPPED',()=>{
+ const targets=publicProbeTargets();
+ for(const x of targets)assert.ok(['ACTIVE','SCHEDULED','STOPPED','FAILED','UNKNOWN'].includes(x.runtime_state),x.host);
+ assert.equal(targets.find(x=>x.app_id==='nexora'&&x.environment==='demo').runtime_state,'STOPPED');
+ assert.equal(targets.find(x=>x.app_id==='amanzine'&&x.environment==='staging').runtime_state,'STOPPED');
+ assert.equal(targets.find(x=>x.app_id==='alloservix').runtime_state,'ACTIVE');
+});
 test('arbitrary URL SSRF and re-targeting fail closed',async()=>{
  const t=publicProbeTargets()[0];
  await assert.rejects(()=>probeHttp({...t,host:'localhost'}));
