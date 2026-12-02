@@ -1,0 +1,250 @@
+{
+ "rehearsal": "pneu-railway-client-bootstrap",
+ "image": "local/pneu-rc:641dcf1",
+ "revision": "641dcf177b558b6af6417469a992cbb9daa64323",
+ "bootstrap_php_sha256": "0c11b3fc9b9d23f95ae0fc21d07f197f8e4837c2098ba2478a2f29fb17372ab7",
+ "postgres": "18 (throwaway containers)",
+ "ok": true,
+ "assertions": [
+  {
+   "check": "image revision label",
+   "actual": "641dcf177b558b6af6417469a992cbb9daa64323",
+   "expected": "641dcf177b558b6af6417469a992cbb9daa64323",
+   "pass": true
+  },
+  {
+   "check": "image /app/REVISION",
+   "actual": "641dcf177b558b6af6417469a992cbb9daa64323",
+   "expected": "641dcf177b558b6af6417469a992cbb9daa64323",
+   "pass": true
+  },
+  {
+   "check": "start command embeds exactly the reviewed file",
+   "actual": "0c11b3fc9b9d23f95ae0fc21d07f197f8e4837c2098ba2478a2f29fb17372ab7",
+   "expected": "0c11b3fc9b9d23f95ae0fc21d07f197f8e4837c2098ba2478a2f29fb17372ab7",
+   "pass": true
+  },
+  {
+   "check": "[refuse] APP_ENV not production",
+   "actual": "1/incomplete bootstrap configuration",
+   "expected": "1/incomplete bootstrap configuration",
+   "pass": true
+  },
+  {
+   "check": "[refuse] loopback host without the drill flag",
+   "actual": "1/database host is not PNEU-Client-DB",
+   "expected": "1/database host is not PNEU-Client-DB",
+   "pass": true
+  },
+  {
+   "check": "[refuse] the legacy PNEU database host",
+   "actual": "1/database host is not PNEU-Client-DB",
+   "expected": "1/database host is not PNEU-Client-DB",
+   "pass": true
+  },
+  {
+   "check": "[refuse] another private service host",
+   "actual": "1/database host is not PNEU-Client-DB",
+   "expected": "1/database host is not PNEU-Client-DB",
+   "pass": true
+  },
+  {
+   "check": "[refuse] placeholder runtime role password",
+   "actual": "1/credentials must be generated values, not placeholders",
+   "expected": "1/credentials must be generated values, not placeholders",
+   "pass": true
+  },
+  {
+   "check": "[refuse] unrendered Railway reference as a password",
+   "actual": "1/credentials must be generated values, not placeholders",
+   "expected": "1/credentials must be generated values, not placeholders",
+   "pass": true
+  },
+  {
+   "check": "[refuse] low-variety password",
+   "actual": "1/credentials must be generated values, not placeholders",
+   "expected": "1/credentials must be generated values, not placeholders",
+   "pass": true
+  },
+  {
+   "check": "[refuse] placeholder bootstrap password",
+   "actual": "1/credentials must be generated values, not placeholders",
+   "expected": "1/credentials must be generated values, not placeholders",
+   "pass": true
+  },
+  {
+   "check": "[refuse] migration job not running as pneu_owner",
+   "actual": "1/migration credentials not pinned to the owner role",
+   "expected": "1/migration credentials not pinned to the owner role",
+   "pass": true
+  },
+  {
+   "check": "[refuse] migration password differs from the owner role password",
+   "actual": "1/migration credentials not pinned to the owner role",
+   "expected": "1/migration credentials not pinned to the owner role",
+   "pass": true
+  },
+  {
+   "check": "[refuse] bootstrap account is one of the application roles",
+   "actual": "1/bootstrap must be a distinct DB owner",
+   "expected": "1/bootstrap must be a distinct DB owner",
+   "pass": true
+  },
+  {
+   "check": "[refuse] identical role passwords",
+   "actual": "1/role passwords must be distinct and at least 16 characters",
+   "expected": "1/role passwords must be distinct and at least 16 characters",
+   "pass": true
+  },
+  {
+   "check": "[refuse] missing runtime role password",
+   "actual": "1/incomplete bootstrap configuration",
+   "expected": "1/incomplete bootstrap configuration",
+   "pass": true
+  },
+  {
+   "check": "[refuse] nothing created by the refused runs",
+   "actual": "0/0",
+   "expected": "0/0",
+   "pass": true
+  },
+  {
+   "check": "[first] bootstrap job exit code",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "[first] roles created, then migrations and runtime grants verified",
+   "actual": "1/1",
+   "expected": "1/1",
+   "pass": true
+  },
+  {
+   "check": "[first] no role has an elevated attribute or membership",
+   "actual": "2",
+   "expected": "2",
+   "pass": true
+  },
+  {
+   "check": "[first] database and schema owned by pneu_owner",
+   "actual": "pneu_owner/pneu_owner",
+   "expected": "pneu_owner/pneu_owner",
+   "pass": true
+  },
+  {
+   "check": "[first] application tables owned by pneu_owner only",
+   "actual": "pneu_owner",
+   "expected": "pneu_owner",
+   "pass": true
+  },
+  {
+   "check": "[first] migrations applied = migration files in the image",
+   "actual": "34",
+   "expected": "34",
+   "pass": true
+  },
+  {
+   "check": "[runtime] pneu_app cannot create a table",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "[runtime] pneu_app cannot write the migration history",
+   "actual": "refused/refused",
+   "expected": "refused/refused",
+   "pass": true
+  },
+  {
+   "check": "[runtime] pneu_app can read and write application data",
+   "actual": "allowed/allowed",
+   "expected": "allowed/allowed",
+   "pass": true
+  },
+  {
+   "check": "[runtime] pneu_app cannot connect to the postgres database",
+   "actual": "refused",
+   "expected": "refused",
+   "pass": true
+  },
+  {
+   "check": "[runtime] a role without credentials (PUBLIC) cannot connect",
+   "actual": "false",
+   "expected": "false",
+   "pass": true
+  },
+  {
+   "check": "[secrets] no password appears in any job log",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "[web] serves as pneu_app after the job (entrypoint migrate is a no-op)",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "[web] boot steps ran: secure-receipts safe=yes",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "[web] restart serves again",
+   "actual": "up",
+   "expected": "up",
+   "pass": true
+  },
+  {
+   "check": "[web] exactly one owner account",
+   "actual": "1",
+   "expected": "1",
+   "pass": true
+  },
+  {
+   "check": "[rerun] second job run is accepted and idempotent",
+   "actual": "0/1/2",
+   "expected": "0/1/2",
+   "pass": true
+  },
+  {
+   "check": "[refuse] existing runtime role with an elevated attribute",
+   "actual": "1/unexpected existing role/ownership state",
+   "expected": "1/unexpected existing role/ownership state",
+   "pass": true
+  },
+  {
+   "check": "[refuse] runtime role made a member of the owner role",
+   "actual": "1/unexpected existing role/ownership state",
+   "expected": "1/unexpected existing role/ownership state",
+   "pass": true
+  },
+  {
+   "check": "[rerun] accepted again once the state is restored",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  },
+  {
+   "check": "[refuse] non-empty database without the roles",
+   "actual": "1/refusing bootstrap on a non-empty or unexpected database",
+   "expected": "1/refusing bootstrap on a non-empty or unexpected database",
+   "pass": true
+  },
+  {
+   "check": "[refuse] nothing created on the non-empty database",
+   "actual": "0/1",
+   "expected": "0/1",
+   "pass": true
+  },
+  {
+   "check": "[secrets] no password appears in any job log (all runs)",
+   "actual": "0",
+   "expected": "0",
+   "pass": true
+  }
+ ]
+}
